@@ -14,6 +14,7 @@ public sealed class RustHelpItemSummary
     public int Id { get; set; }
     public string DisplayName { get; set; } = string.Empty;
     public string IconUrl { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
 
     [JsonIgnore]
     public string PageSlug => RustHelpSlug.Create(DisplayName);

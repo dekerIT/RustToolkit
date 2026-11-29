@@ -35,7 +35,7 @@ public sealed class CountdownTimerService : IDisposable
     public event Action<string>? NotificationRequested;
     public event Action<string>? StorageError;
 
-    public void Add(string name, int minutes)
+    public TimerEntry Add(string name, TimeSpan duration)
     {
         var normalizedName = name.Trim();
         if (normalizedName.Length == 0)
@@ -43,12 +43,11 @@ public sealed class CountdownTimerService : IDisposable
             throw new ArgumentException("Enter a name for the timer.", nameof(name));
         }
 
-        if (minutes is < 1 or > 10080)
+        if (duration <= TimeSpan.Zero || duration > TimeSpan.FromMinutes(10080))
         {
-            throw new ArgumentOutOfRangeException(nameof(minutes), "Timer duration must be from 1 to 10080 minutes.");
+            throw new ArgumentOutOfRangeException(nameof(duration), "Timer duration must be from 1 second to 7 days.");
         }
 
-        var duration = TimeSpan.FromMinutes(minutes);
         var timer = new TimerEntry
         {
             Name = normalizedName,
@@ -57,7 +56,7 @@ public sealed class CountdownTimerService : IDisposable
             ThreeMinuteAlertSent = duration <= TimeSpan.FromMinutes(3),
         };
         timer.UpdateRemaining(duration);
-        Timers.Add(timer);
+        Timers.Insert(0, timer);
         try
         {
             Save();
@@ -70,6 +69,7 @@ public sealed class CountdownTimerService : IDisposable
         }
 
         _tickTimer.Start();
+        return timer;
     }
 
     public void Remove(Guid id)

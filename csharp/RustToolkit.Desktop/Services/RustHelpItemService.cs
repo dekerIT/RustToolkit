@@ -26,9 +26,12 @@ public sealed class RustHelpItemService : IDisposable
     private readonly SemaphoreSlim _browserGate = new(1, 1);
     private readonly string _catalogCachePath;
     private readonly Dictionary<string, RustHelpItemDetailsResult> _itemDetails = new(StringComparer.OrdinalIgnoreCase);
+    private readonly TaskCompletionSource _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private WebView2? _browser;
     private CoreWebView2? _core;
     private bool _disposed;
+
+    public Task Ready => _ready.Task;
 
     public RustHelpItemService()
     {
@@ -54,6 +57,7 @@ public sealed class RustHelpItemService : IDisposable
                     throw new InvalidOperationException("The RustHelp browser is already attached to another control.");
                 }
 
+                _ready.TrySetResult();
                 return;
             }
 
@@ -86,10 +90,57 @@ public sealed class RustHelpItemService : IDisposable
             _core.Settings.AreDevToolsEnabled = false;
 
             await NavigateAsync($"{RustHelpOrigin}/robots.txt", cancellationToken);
+            _ready.TrySetResult();
+        }
+        catch (Exception exception)
+        {
+            _ready.TrySetException(exception);
+            throw;
         }
         finally
         {
             _browserGate.Release();
+        }
+    }
+
+    public async Task<RustHelpCatalog> EnsureCatalogAsync(
+        bool forceRefresh = false,
+        CancellationToken cancellationToken = default)
+    {
+        RustHelpCatalog? cached = null;
+        try
+        {
+            cached = await LoadCachedCatalogAsync(cancellationToken);
+        }
+        catch (InvalidDataException)
+        {
+            cached = null;
+        }
+
+        if (!forceRefresh
+            && cached is not null
+            && DateTimeOffset.UtcNow - cached.FetchedAtUtc < CacheLifetime)
+        {
+            return cached;
+        }
+
+        try
+        {
+            await Ready.WaitAsync(cancellationToken);
+            var latest = await DownloadLatestCatalogAsync(cancellationToken);
+            try
+            {
+                await SaveCatalogAsync(latest, cancellationToken);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            return latest;
+        }
+        catch (Exception) when (cached is not null && !forceRefresh)
+        {
+            return cached;
         }
     }
 
@@ -120,6 +171,7 @@ public sealed class RustHelpItemService : IDisposable
 
     public async Task<RustHelpCatalog> DownloadLatestCatalogAsync(CancellationToken cancellationToken = default)
     {
+        await Ready.WaitAsync(cancellationToken);
         var core = GetCore();
         await _browserGate.WaitAsync(cancellationToken);
         try
@@ -174,6 +226,7 @@ public sealed class RustHelpItemService : IDisposable
             return cached with { IsCached = true };
         }
 
+        await Ready.WaitAsync(cancellationToken);
         var core = GetCore();
         await _browserGate.WaitAsync(cancellationToken);
         try

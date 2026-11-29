@@ -152,7 +152,6 @@ public partial class CraftingPage : System.Windows.Controls.UserControl
 
         try
         {
-            await _apiService.InitializeAsync(RustHelpBrowser, cancellation.Token);
             var details = await _apiService.GetItemDetailsAsync(
                 choice.Item.PageSlug,
                 cancellationToken: cancellation.Token);
@@ -229,7 +228,6 @@ public partial class CraftingPage : System.Windows.Controls.UserControl
         DataStatusText.Text = "Loading the RustHelp item catalog…";
         try
         {
-            await _apiService.InitializeAsync(RustHelpBrowser);
             var catalog = await _apiService.DownloadLatestCatalogAsync();
             _catalog = catalog;
             ApplyCatalog(catalog);
@@ -341,7 +339,8 @@ public partial class CraftingPage : System.Windows.Controls.UserControl
             }
         }
 
-        foreach (var section in sections)
+        foreach (var section in sections.Where(section =>
+                     !string.Equals(section.Name, "Recycling", StringComparison.OrdinalIgnoreCase)))
         {
             AddItemDetailsTab(section);
         }

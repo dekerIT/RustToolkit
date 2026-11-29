@@ -1,16 +1,18 @@
 :root {
   color-scheme: dark;
-  --ink: #F4F4F4;
-  --muted: #A1A1A1;
-  --dim: #717171;
-  --bg: #0B0B0B;
-  --panel: #151515;
-  --panel-lift: #202020;
-  --line: #303030;
-  --line-bright: #454545;
-  --accent: #F4F4F4;
-  --muted-accent: #A1A1A1;
-  --rust: #A1A1A1;
+  --ink: #F6F1EA;
+  --muted: #A89888;
+  --dim: #7A6C60;
+  --bg: #12100E;
+  --panel: #181512;
+  --panel-lift: #2C251E;
+  --line: #3E342C;
+  --line-bright: #5A4A3E;
+  --accent: #E07A3D;
+  --accent-hot: #F0A36E;
+  --on-accent: #1A120C;
+  --muted-accent: #C48962;
+  --rust: #E07A3D;
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --max: 1180px;
@@ -30,7 +32,7 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 75% 4%, rgb(100 100 100 / 10%), transparent 34rem),
+    radial-gradient(ellipse at 78% 0%, rgb(224 122 61 / 14%), transparent 32rem),
     var(--bg);
   font-family: var(--sans);
   font-size: 15px;
@@ -100,8 +102,8 @@ img {
   justify-content: space-between;
   margin-inline: auto;
   padding-inline: max(32px, calc((100% - var(--max)) / 2));
-  border-bottom: 1px solid rgb(80 80 80 / 44%);
-  background: rgb(20 20 20 / 88%);
+  border-bottom: 1px solid rgb(62 52 44 / 80%);
+  background: rgb(24 21 18 / 90%);
   backdrop-filter: blur(18px);
 }
 
@@ -141,7 +143,7 @@ img {
   display: flex;
   align-items: center;
   gap: clamp(20px, 3.2vw, 46px);
-  color: #B6B6B6;
+  color: #C4B6A8;
   font-size: 13px;
 }
 
@@ -156,6 +158,7 @@ img {
 }
 
 .nav-download {
+  border-radius: 999px;
   padding: 9px 14px;
   border: 1px solid var(--line-bright);
   color: var(--ink);
@@ -214,13 +217,13 @@ img {
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 11px rgb(227 227 227 / 55%);
+  box-shadow: 0 0 11px rgb(224 122 61 / 55%);
 }
 
 .live-dot::after {
   position: absolute;
   inset: -4px;
-  border: 1px solid rgb(227 227 227 / 35%);
+  border: 1px solid rgb(224 122 61 / 40%);
   border-radius: inherit;
   animation: pulse 2.4s ease-out infinite;
   content: "";
@@ -255,7 +258,7 @@ h2 span {
 .hero-lede {
   max-width: 425px;
   margin: 23px 0 28px;
-  color: #B2B2B2;
+  color: #C4B6A8;
   font-size: 16px;
   line-height: 1.75;
 }
@@ -268,6 +271,7 @@ h2 span {
 
 .button {
   display: inline-flex;
+  border-radius: 10px;
   min-height: 49px;
   align-items: center;
   justify-content: center;
@@ -286,14 +290,14 @@ h2 span {
 }
 
 .button-primary {
-  color: #191919;
+  color: #1A120C;
   background: var(--accent);
-  box-shadow: 0 7px 25px rgb(227 227 227 / 12%);
+  box-shadow: 0 8px 22px rgb(224 122 61 / 28%);
 }
 
 .button-primary:hover {
-  background: #EEEEEE;
-  box-shadow: 0 10px 32px rgb(227 227 227 / 20%);
+  background: #F0A36E;
+  box-shadow: 0 10px 28px rgb(224 122 61 / 36%);
 }
 
 .button svg {
@@ -306,7 +310,7 @@ h2 span {
 }
 
 .text-link {
-  color: #C1C1C1;
+  color: #D8CBBE;
   font-family: var(--mono);
   font-size: 11px;
   transition: color 160ms ease;
@@ -351,25 +355,26 @@ h2 span {
   z-index: 2;
   top: 10px;
   left: 12px;
-  color: #777777;
+  color: #8A7B6E;
   font-family: var(--mono);
   font-size: 9px;
   letter-spacing: 0.1em;
 }
 
 .visual-frame {
+  border-radius: 14px;
   position: relative;
   z-index: 1;
   overflow: hidden;
-  border: 1px solid #585858;
-  background: #181818;
-  box-shadow: 0 28px 80px rgb(0 0 0 / 46%), 0 0 60px rgb(167 167 167 / 8%);
+  border: 1px solid #5A4A3E;
+  background: #181512;
+  box-shadow: 0 28px 80px rgb(0 0 0 / 46%), 0 0 60px rgb(224 122 61 / 16%);
   transform: perspective(1300px) rotateY(-5deg) rotateX(1deg);
   transition: transform 400ms ease, box-shadow 400ms ease;
 }
 
 .visual-frame:hover {
-  box-shadow: 0 32px 95px rgb(0 0 0 / 54%), 0 0 70px rgb(167 167 167 / 13%);
+  box-shadow: 0 32px 95px rgb(0 0 0 / 54%), 0 0 70px rgb(224 122 61 / 22%);
   transform: perspective(1300px) rotateY(0) rotateX(0) translateY(-3px);
 }
 
@@ -379,8 +384,8 @@ h2 span {
   align-items: center;
   justify-content: space-between;
   padding: 0 11px;
-  border-bottom: 1px solid #464646;
-  color: #8B8B8B;
+  border-bottom: 1px solid #3E342C;
+  color: #A89888;
   font-family: var(--mono);
   font-size: 8px;
   letter-spacing: 0.08em;
@@ -395,7 +400,7 @@ h2 span {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #666666;
+  background: #6B5C50;
 }
 
 .frame-lights i:first-child {
@@ -424,6 +429,7 @@ h2 span {
 }
 
 .visual-note {
+  border-radius: 8px;
   position: absolute;
   z-index: 3;
   display: flex;
@@ -431,8 +437,8 @@ h2 span {
   gap: 8px;
   padding: 8px 10px;
   border: 1px solid var(--line-bright);
-  color: #B6B6B6;
-  background: #1B1B1B;
+  color: #C4B6A8;
+  background: #221C17;
   font-family: var(--mono);
   font-size: 8px;
   letter-spacing: 0.07em;
@@ -458,8 +464,8 @@ h2 span {
   inset: 0 0 -3% 12%;
   opacity: 0.22;
   background-image:
-    linear-gradient(rgb(148 148 148 / 19%) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(148 148 148 / 19%) 1px, transparent 1px);
+    linear-gradient(rgb(224 122 61 / 16%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(224 122 61 / 16%) 1px, transparent 1px);
   background-size: 33px 33px;
   mask-image: linear-gradient(120deg, transparent 15%, black 70%, transparent);
 }
@@ -473,7 +479,7 @@ h2 span {
   width: 70px;
   height: 70px;
   align-content: center;
-  border: 1px solid rgb(227 227 227 / 55%);
+  border: 1px solid rgb(224 122 61 / 55%);
   color: var(--accent);
   background: var(--bg);
   font-family: var(--mono);
@@ -490,8 +496,8 @@ h2 span {
 
 .ticker {
   overflow: hidden;
-  border-block: 1px solid #383838;
-  background: #1B1B1B;
+  border-block: 1px solid #3E342C;
+  background: #221C17;
 }
 
 .ticker-track {
@@ -501,7 +507,7 @@ h2 span {
   gap: 34px;
   padding: 13px 0;
   animation: ticker-scroll 42s linear infinite;
-  color: #979797;
+  color: #A89888;
   font-family: var(--mono);
   font-size: 9px;
   letter-spacing: 0.14em;
@@ -547,14 +553,15 @@ h2 span {
 }
 
 .feature-card {
+  border-radius: 14px;
   position: relative;
   display: flex;
   min-height: 265px;
   flex-direction: column;
   overflow: hidden;
   padding: 21px;
-  border: 1px solid var(--line);
-  background: linear-gradient(145deg, #1E1E1E, #1A1A1A 75%);
+  border: 1px solid #5A4A3E;
+  background: linear-gradient(160deg, #322820, #241C16 78%);
   transition: border-color 200ms ease, transform 200ms ease, background 200ms ease;
 }
 
@@ -582,8 +589,8 @@ h2 span {
 }
 
 .feature-card:hover {
-  border-color: #6F6F6F;
-  background: linear-gradient(145deg, #252525, #1B1B1B 75%);
+  border-color: #E07A3D;
+  background: linear-gradient(145deg, #322820, #221C17 75%);
   transform: translateY(-3px);
 }
 
@@ -592,8 +599,8 @@ h2 span {
   min-height: 542px;
   padding: 24px;
   background:
-    radial-gradient(ellipse at 70% 33%, rgb(227 227 227 / 8%), transparent 15rem),
-    linear-gradient(145deg, #222222, #191919 75%);
+    radial-gradient(ellipse at 70% 28%, rgb(224 122 61 / 18%), transparent 14rem),
+    linear-gradient(160deg, #3A2C22, #261F19 78%);
 }
 
 .feature-card-craft {
@@ -612,7 +619,7 @@ h2 span {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: #7B7B7B;
+  color: #8A7B6E;
   font-family: var(--mono);
   font-size: 8px;
   letter-spacing: 0.08em;
@@ -623,13 +630,14 @@ h2 span {
 }
 
 .feature-icon {
+  border-radius: 12px;
   display: grid;
   width: 48px;
   height: 48px;
   place-items: center;
   margin-top: 28px;
-  border: 1px solid #494949;
-  background: #252525;
+  border: 1px solid #5A4A3E;
+  background: #2C251E;
   color: var(--accent);
 }
 
@@ -647,13 +655,13 @@ h2 span {
   width: 64px;
   height: 64px;
   margin-top: 51px;
-  border-color: #5D5D5D;
+  border-color: #6B5748;
 }
 
 .icon-alarm::after {
   position: absolute;
   inset: -8px;
-  border: 1px solid rgb(227 227 227 / 20%);
+  border: 1px solid rgb(224 122 61 / 28%);
   content: "";
   animation: pulse 2.8s ease-out infinite;
 }
@@ -672,7 +680,7 @@ h2 span {
 .feature-card p {
   max-width: 400px;
   margin-bottom: 30px;
-  color: #9D9D9D;
+  color: #A89888;
   font-size: 12px;
   line-height: 1.75;
 }
@@ -692,7 +700,7 @@ h2 span {
   width: 100%;
   margin-top: auto;
   padding-top: 14px;
-  border-top: 1px solid #383838;
+  border-top: 1px solid #3E342C;
 }
 
 .card-foot span:last-child {
@@ -708,22 +716,23 @@ h2 span {
   gap: 13px;
   margin-top: 20px;
   padding-inline: 8px;
-  border: 1px solid #383838;
+  border: 1px solid #3E342C;
   background:
-    linear-gradient(90deg, transparent 24px, rgb(122 122 122 / 8%) 25px, transparent 26px),
-    #191919;
+    linear-gradient(90deg, transparent 24px, rgb(224 122 61 / 10%) 25px, transparent 26px),
+    #1C1713;
   background-size: 26px 26px;
 }
 
 .recipe-item,
 .recipe-stack i {
+  border-radius: 8px;
   display: grid;
   width: 38px;
   height: 38px;
   place-items: center;
-  border: 1px solid #4E4E4E;
+  border: 1px solid #5A4A3E;
   color: var(--accent);
-  background: #252525;
+  background: #2C251E;
   font-family: var(--mono);
   font-size: 16px;
   font-weight: 700;
@@ -749,14 +758,14 @@ h2 span {
 .recipe-stack i {
   width: 18px;
   height: 28px;
-  background: #292929;
+  background: #322820;
 }
 
 .recipe-label,
 .recipe-result {
   position: absolute;
   bottom: 4px;
-  color: #838383;
+  color: #A89888;
   font-family: var(--mono);
   font-size: 7px;
   letter-spacing: 0.06em;
@@ -781,10 +790,10 @@ h2 span {
 
 .screens-section {
   padding-block: 110px 120px;
-  border-block: 1px solid #333333;
+  border-block: 1px solid #3E342C;
   background:
-    radial-gradient(ellipse at 90% 50%, rgb(124 124 124 / 8%), transparent 35rem),
-    #191919;
+    radial-gradient(ellipse at 90% 40%, rgb(224 122 61 / 14%), transparent 32rem),
+    #181512;
 }
 
 .screens-heading {
@@ -800,16 +809,17 @@ h2 span {
 
 .screen-shot {
   overflow: hidden;
+  border-radius: 14px;
   margin: 0;
-  border: 1px solid #474747;
-  background: #141414;
+  border: 1px solid #5A4A3E;
+  background: #221C17;
 }
 
 .shot-label {
   min-height: 34px;
   padding-inline: 12px;
-  border-bottom: 1px solid #393939;
-  background: #1D1D1D;
+  border-bottom: 1px solid #3E342C;
+  background: #221C17;
 }
 
 .shot-label span:first-child {
@@ -830,8 +840,8 @@ h2 span {
 
 .screen-shot figcaption {
   padding: 11px 13px 13px;
-  border-top: 1px solid #393939;
-  color: #A5A5A5;
+  border-top: 1px solid #3E342C;
+  color: #A89888;
   font-size: 11px;
 }
 
@@ -889,6 +899,7 @@ h2 span {
 }
 
 .download-card {
+  border-radius: 16px;
   position: relative;
   display: grid;
   min-height: 335px;
@@ -896,16 +907,16 @@ h2 span {
   align-items: center;
   overflow: hidden;
   padding: clamp(28px, 5vw, 62px);
-  border: 1px solid #515151;
+  border: 1px solid #5A4A3E;
   background:
-    radial-gradient(ellipse at 85% 50%, rgb(160 160 160 / 14%), transparent 23rem),
-    linear-gradient(110deg, #202020 0%, #1B1B1B 60%, #252525 100%);
+    radial-gradient(ellipse at 85% 50%, rgb(224 122 61 / 18%), transparent 23rem),
+    linear-gradient(110deg, #2C251E 0%, #1C1713 60%, #322820 100%);
 }
 
 .download-card::before {
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(90deg, rgb(188 188 188 / 6%) 1px, transparent 1px);
+  background-image: linear-gradient(90deg, rgb(224 122 61 / 8%) 1px, transparent 1px);
   background-size: 52px 100%;
   content: "";
   pointer-events: none;
@@ -922,7 +933,7 @@ h2 span {
 }
 
 .download-text h2 span {
-  color: #BDBDBD;
+  color: #E07A3D;
 }
 
 .download-text > p {
@@ -938,13 +949,13 @@ h2 span {
   aspect-ratio: 1;
   place-items: center;
   justify-self: end;
-  color: rgb(227 227 227 / 75%);
+  color: rgb(224 122 61 / 82%);
 }
 
 .download-mark::before,
 .download-mark::after {
   position: absolute;
-  border: 1px solid rgb(227 227 227 / 20%);
+  border: 1px solid rgb(224 122 61 / 28%);
   border-radius: 50%;
   content: "";
 }
@@ -964,13 +975,13 @@ h2 span {
   width: 65%;
   aspect-ratio: 1;
   object-fit: contain;
-  filter: drop-shadow(0 0 18px rgb(227 227 227 / 16%));
+  filter: drop-shadow(0 0 18px rgb(224 122 61 / 32%));
 }
 
 .download-mark > span:first-child {
   position: absolute;
   z-index: 1;
-  color: #1B1B1B;
+  color: #F6F1EA;
   font-family: var(--mono);
   font-size: 15px;
   font-weight: 800;
@@ -981,7 +992,7 @@ h2 span {
 .download-mark > span:last-child {
   position: absolute;
   bottom: 0;
-  color: #8D8D8D;
+  color: #A89888;
   font-family: var(--mono);
   font-size: 7px;
   letter-spacing: 0.14em;
@@ -990,14 +1001,14 @@ h2 span {
 
 .release-footnote {
   margin: 13px 0 0;
-  color: #7B7B7B;
+  color: #8A7B6E;
   font-size: 10px;
   text-align: right;
 }
 
 .release-footnote a {
   margin-left: 5px;
-  color: #B9B9B9;
+  color: #C4B6A8;
 }
 
 .release-footnote a:hover {
@@ -1010,7 +1021,7 @@ h2 span {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  border-top: 1px solid #353535;
+  border-top: 1px solid #3E342C;
 }
 
 .brand-footer .brand-mark {
@@ -1024,12 +1035,12 @@ h2 span {
 
 .site-footer p {
   margin: 0;
-  color: #7B7B7B;
+  color: #8A7B6E;
   font-size: 10px;
 }
 
 .footer-github {
-  color: #A9A9A9;
+  color: #C4B6A8;
   font-family: var(--mono);
   font-size: 9px;
   letter-spacing: 0.06em;
@@ -1165,7 +1176,7 @@ h2 span {
     gap: 0;
     padding: 8px 18px 16px;
     border-bottom: 1px solid var(--line);
-    background: #191919;
+    background: #181512;
     opacity: 0;
     pointer-events: none;
     transform: translateY(-8px);
@@ -1183,7 +1194,7 @@ h2 span {
 
   .primary-nav > a:not(.nav-download) {
     padding: 12px 0;
-    border-bottom: 1px solid #2F2F2F;
+    border-bottom: 1px solid #3E342C;
   }
 
   .nav-download {

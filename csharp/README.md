@@ -13,7 +13,7 @@ This is the Windows desktop application, built with WPF on .NET 10.
 - Optional keep-awake mode that prevents system sleep while RustToolkit is running
 - RustHelp-backed item search with recipe details, research costs, listed loot sources, item images, and persistent favorites
 - Crafting calculator with batch-aware recursive ingredient breakdown and workbench requirements
-- Raid planner with hard/soft sides, custom target health, owned explosives, and cost/time comparisons
+- Raid tables from RustHelp: explosives and the materials for doors, walls, and turrets
 - First-run welcome with an optional Steam/Rust+ sign-in and a path to continue without an account
 - Rust+ Steam pairing and push notifications for smart alarms and server pairing
 - Rust+ disconnect that removes the local profile and paired server/device tokens
@@ -36,9 +36,7 @@ On first launch, RustToolkit also opens the bundled Rust Notes app, which uses t
 
 The crafting catalog, item images, recipe, research, and listed loot-source data come from [RustHelp](https://rusthelp.com/). RustHelp pages are read in an embedded WebView2 browser because direct HTTP access may be blocked by its CDN. The catalog is cached under `%LOCALAPPDATA%\RustToolkit\rusthelp`; item-page details are cached in memory. The Microsoft Edge WebView2 Runtime must be installed. If RustHelp is unavailable, the saved catalog remains searchable, but live item details and recipe calculations require a successful page load.
 
-The raid planner continues to use the [Rustly API](https://rustly.com/developers/api/) for raid costs and estimates. RustHelp is not currently used for raid planning.
-
-Rustly provides standard full-health raid counts, but not per-hit damage. Custom-health and owned-explosive results therefore linearly estimate required explosives, remaining health, material cost, and time; overkill and random damage can change actual results. Material totals are in-game costs, not market prices.
+The raid, recycling, and crafting detail pages are read from the same RustHelp item pages. Monument routes, camera codes, and the genetics calculator are bundled in the app.
 
 Map and device data refresh only when requested. Smart-device automation and continuous map refresh are not implemented yet.
 

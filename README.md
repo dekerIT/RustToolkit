@@ -2,13 +2,13 @@
 
 # RUSTTOOLKIT
 
-### A focused desktop companion for Rust.
+### The Windows desk for a Rust wipe.
 
-Crafting plans, Rust+ alerts, server maps, timers, and practical Windows controls — in one native app.
+Timers, crafting, raid costs, recycling, monuments, cameras, genetics, code locks, and Rust+. One native app, and it still works when the sites are down.
 
-[**Explore the website**](https://dekerit.github.io/RustToolkit/) ·
-[**Download the latest release**](https://github.com/dekerIT/RustToolkit/releases/latest) ·
-[View source](https://github.com/dekerIT/RustToolkit)
+[**Website**](https://dekerit.github.io/RustToolkit/) ·
+[**Download**](https://github.com/dekerIT/RustToolkit/releases/latest) ·
+[Source](https://github.com/dekerIT/RustToolkit)
 
 <br>
 
@@ -20,89 +20,100 @@ Crafting plans, Rust+ alerts, server maps, timers, and practical Windows control
 
 ---
 
-RustToolkit is an independent Windows application for players who want useful Rust tools close at hand. Local features work without Steam sign-in; connect to Rust+ only for live notifications, paired servers, maps, and devices.
+Local tools open with no account. Rust+ is there when you want alarms, the map, and paired devices.
 
-## At a glance
-
-| Local tools — no account needed | Rust+ tools — sign in and pair in-game |
+| On this PC | With Rust+ |
 | --- | --- |
-| Rust item search, crafting calculator, and raid planner | Smart Alarm notifications and full-screen alerts |
-| Saved countdown timers, item favorites, and Rust Notes graph view | Paired server map and markers |
-| Windows startup and keep-awake option | Smart-device status and Smart Switch controls |
+| Crafting, recycling, and raid tables from RustHelp | Smart Alarm, full-screen alert, and siren |
+| Monument routes, camera codes, genetics, and code-lock timing | Paired server map |
+| Timers, favorites, and optional Rust Notes | Smart-device status and Smart Switch controls |
+
+## The app
 
 <p align="center">
-  <img src="assets/screenshots/timers.png" width="49%" alt="RustToolkit countdown timers">
-  <img src="assets/screenshots/crafting.png" width="49%" alt="RustToolkit crafting calculator">
+  <img src="assets/screenshots/timers.png" width="49%" alt="Countdown timers with a large clock and a named raid timer">
+  <img src="assets/screenshots/crafting.png" width="49%" alt="Crafting page for the Assault Rifle, with favorites and ingredients">
 </p>
 <p align="center">
-  <img src="assets/screenshots/rustplus.png" width="49%" alt="RustToolkit Rust+ connection and server map">
-  <img src="assets/screenshots/raid-planner.png" width="49%" alt="RustToolkit raid planner">
+  <img src="assets/screenshots/rustplus.png" width="49%" alt="Rust+ page connected to a paired server, with map and smart alarm panels">
+  <img src="assets/screenshots/raid.png" width="49%" alt="Raid page showing explosive and material cost for an armored double door">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings.png" width="49%" alt="RustToolkit Windows startup and keep-awake settings">
+  <img src="assets/screenshots/codes.png" width="49%" alt="Code lock setup with notification, on-screen, and hold modes">
+  <img src="assets/screenshots/codes-run.png" width="49%" alt="A code lock run with the current code in green and an archive of tried codes">
+</p>
+<p align="center">
+  <img src="assets/screenshots/recycling.png" width="49%" alt="Recycling page for a metal blade across red and green recyclers">
+  <img src="assets/screenshots/monuments.png" width="49%" alt="Monument guide for Sewer Branch with keycards, fuses, and loot">
+</p>
+<p align="center">
+  <img src="assets/screenshots/cameras.png" width="49%" alt="Camera codes for Dome, Airfield, and Small Oil Rig">
+  <img src="assets/screenshots/genetics.png" width="49%" alt="Genetics calculator with typed genomes and a chance to breed a target">
+</p>
+<p align="center">
+  <img src="assets/screenshots/settings.png" width="49%" alt="Settings for starting with Windows and keeping the PC awake">
 </p>
 
 ## Download
 
-Download the Windows installer from the [latest GitHub release](https://github.com/dekerIT/RustToolkit/releases/latest):
+Grab the installer from the [latest release](https://github.com/dekerIT/RustToolkit/releases/latest).
 
-- **Installer — `RustToolkit-Setup-vX.Y.Z.exe`:** per-user setup, Start Menu shortcut, optional desktop shortcut, and uninstall support.
+- **`RustToolkit-Setup-vX.Y.Z.exe`** installs for the current Windows user, adds a Start Menu shortcut, offers a desktop shortcut, and uninstalls cleanly.
 
 ## Get started
 
-1. Install RustToolkit and launch it.
-2. Choose **I'll sign in later — continue** to explore the local tools, or connect Steam / Rust+.
-3. For Rust+ features, sign in and pair a server and its Smart Alarm or smart devices in Rust+ in-game.
-4. Open **Rust+** in the app and select a paired server. Load the map or request a device's current state.
+1. Install RustToolkit and open it.
+2. Continue without an account, or connect Steam / Rust+.
+3. For live alarms and the map, pair a server and its Smart Alarm or devices in Rust+ in-game.
+4. Open **Rust+**, pick the server, and load the map or a device.
 
-Steam sign-in alone does not pair a server. Disconnect from the **Rust+** page to remove the locally saved account and pairing data.
+Steam sign-in on its own does not pair a server. **Disconnect** on the Rust+ page removes the saved account and pairing from this PC.
 
-## What it does
+## What you can do
 
-- **Crafting & item search:** search RustHelp's item catalog for images, recipes, research costs, and listed loot-source names. Choose an amount to see craft batches, nested ingredients, workbench requirements, base-material totals, and favorites.
-- **Raid Planner:** compare Rustly's explosive methods by estimated sulfur cost and time. Set the target count, current HP, hard/soft side, and owned explosives to estimate what remains to bring or craft.
-- **Raid Alarm:** real Smart Alarm events can play a looping siren and show a full-screen alert on connected monitors. **Test siren** only tests the local sound; press **F8** to stop an alert.
-- **Timers:** named countdowns persist across app restarts and notify at 10 minutes, 3 minutes, and completion.
-- **Notes:** the installer bundles the redesigned Rust Notes app with graph views inspired by Obsidian. Notes launches automatically with RustToolkit and is also available from the Start Menu.
-- **Desktop controls:** minimize to the system tray, optionally start with Windows, and optionally prevent Windows from sleeping while the app runs.
-- **Rust+:** connect or disconnect Steam, receive pairing and alarm notifications, view a paired map, read smart-device states, and manually control paired Smart Switches.
+- **Timers.** A large hours / minutes / seconds clock. Name it, add it, and it stays across restarts. Notifications fire at 10 minutes, 3 minutes, and when it finishes.
+- **Crafting.** Search the RustHelp catalog. Recipes, research cost, loot sources, favorites, and a batch breakdown of what you still need to craft.
+- **Raid.** Pick a door, wall, or turret and read the current RustHelp explosive table, with sulfur and the other materials beside each method.
+- **Codes.** Time a 4-digit code-lock run. Windows notification, a yellow code on a second screen, or a code that stays until you say it failed. Tried codes land in an archive.
+- **Recycling.** The four RustHelp recyclers for an item: red, powered green, green, and yellow, with pictures and amounts. Quantity multiplies the yield.
+- **Monuments.** Offline keycard routes. What to bring, what you leave with, and the steps, with pictures.
+- **Cameras.** Fixed computer-station codes for Dome, Airfield, both oil rigs, Missile Silo, Ferry Terminal, Radtown, Outpost, Bandit Camp, and Cargo. Click to copy.
+- **Genetics.** Type six letters, `G Y H W X`. See the likely offspring and the chance of a target genome. Bank the plants that produce it, on this PC, so you can breed back after a wipe.
+- **Desktop.** Tray, optional start with Windows, optional keep-awake. **F8** stops an alarm.
+- **Rust+.** Alarms, pairing, the server map, device state, and Smart Switch controls.
 
 ## Build from source
 
-Requirements: Windows and the **.NET 10 SDK**. From the repository root, run:
+Windows and the **.NET 10 SDK**. From the repository root:
 
 ```powershell
 dotnet run --project .\csharp\RustToolkit.Desktop\RustToolkit.Desktop.csproj
 ```
 
-Build the solution:
-
 ```powershell
 dotnet build .\csharp\RustToolkit.sln
 ```
 
-See [`csharp/README.md`](./csharp/README.md) for development notes.
+Development notes are in [`csharp/README.md`](./csharp/README.md).
 
-## Data, privacy, and limitations
+## Data and privacy
 
-- Crafting item, recipe, research, loot-source, and image data are read from [RustHelp](https://rusthelp.com/) in an embedded WebView2 browser; the catalog is cached under `%LOCALAPPDATA%\RustToolkit\rusthelp`. The WebView2 Runtime is required for live RustHelp data.
-- Raid costs and estimates continue to come from the [Rustly API](https://rustly.com/developers/api/).
-- Custom-HP raid results are estimates: Rustly provides full-health explosive counts but not per-hit damage, so linear scaling cannot model overkill or random damage. Costs are game-material costs, not market prices.
-- Maps and device states refresh when requested. Automatic smart-device routines are not currently available.
-- Rust+ credentials are protected for the current Windows user with DPAPI. App settings, timers, and cached item data are stored locally under `%LOCALAPPDATA%\RustToolkit`.
-- Rust+ pairing depends on Steam, Facepunch, and the third-party RustPlusApi package; their services and APIs may change.
+- Crafting, recycling, and raid tables are read from [RustHelp](https://rusthelp.com/) through an embedded WebView2 browser. The catalog is cached under `%LOCALAPPDATA%\RustToolkit\rusthelp`. Live pages need the WebView2 Runtime. A saved catalog still searches when the site is down.
+- Monument routes, camera codes, and the genetics calculator are stored in the app. The genome bank is a local file, `%LOCALAPPDATA%\RustToolkit\genomes.json`.
+- Rust+ credentials are protected with DPAPI for the current Windows user. Timers, favorites, and settings stay under `%LOCALAPPDATA%\RustToolkit`.
+- Maps and device states refresh when you ask. Rust+ depends on Steam, Facepunch, and the RustPlusApi package.
 
 ## License
 
-RustToolkit's original code and assets are proprietary. The repository's [`LICENSE`](./LICENSE) describes the limited permissions for viewing the source and using unmodified releases. Third-party dependencies retain their own licenses; see [`csharp/THIRD-PARTY-NOTICES.md`](./csharp/THIRD-PARTY-NOTICES.md).
+Original code and assets are proprietary. [`LICENSE`](./LICENSE) covers viewing the source and using unmodified releases. Third-party licenses are in [`csharp/THIRD-PARTY-NOTICES.md`](./csharp/THIRD-PARTY-NOTICES.md).
 
 ## Roadmap
 
-- [ ] Validate Steam sign-in, disconnect, Smart Alarm notifications, pairing, map loading, and device controls with a real Rust+ account and server.
-- [ ] Improve Rust+ reconnect behavior and map-marker controls.
-- [ ] Add optional smart-device automations and clearer first-use pairing guidance.
-- [ ] Validate RustHelp crafting and loot data and Rustly raid data against in-game values.
+- [ ] Check Steam sign-in, disconnect, Smart Alarm, pairing, map load, and device controls on a live server.
+- [ ] Tighten Rust+ reconnect and map markers.
+- [ ] Optional smart-device automations and a clearer first pairing.
+- [ ] Keep checking RustHelp tables against the current wipe.
 
 ---
 
-RustToolkit is an independent fan-made project and is not affiliated with or endorsed by Facepunch Studios. Rust and related names are trademarks or properties of their respective owners.
+RustToolkit is an independent fan project. It is not affiliated with Facepunch Studios. Rust and related names belong to their owners.

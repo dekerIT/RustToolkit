@@ -264,6 +264,12 @@ public partial class RustPlusPage : System.Windows.Controls.UserControl
 
     private static string FormatException(Exception exception)
     {
+        if (exception is System.Net.WebSockets.WebSocketException socket
+            && socket.Message.Contains("502", StringComparison.Ordinal))
+        {
+            return "The Rust server did not open the map connection. It answered 502 instead of a live socket, which usually means Facepunch or that server is briefly down. Your pairing is still saved. Try Load Map again in a minute.";
+        }
+
         var message = $"{exception.GetType().Name}: {exception.Message}";
         if (exception.InnerException is { } inner)
         {

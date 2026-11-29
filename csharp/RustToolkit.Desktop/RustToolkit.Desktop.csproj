@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -8,6 +8,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>..\..\assets\RustToolkit.ico</ApplicationIcon>
+    <Version>0.4.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,14 +18,22 @@
     <Resource Include="..\..\assets\RustToolkit.png">
       <Link>Assets\RustToolkit.png</Link>
     </Resource>
-    <Content Include="..\..\assets\local notes\notes.exe">
-      <Link>notes\notes.exe</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
+    <Resource Include="..\..\assets\items\*.png">
+      <Link>Assets\Items\%(Filename)%(Extension)</Link>
+    </Resource>
+    <Resource Include="..\..\assets\monuments\*.png">
+      <Link>Assets\Monuments\%(Filename)%(Extension)</Link>
+    </Resource>
     <Content Include="..\THIRD-PARTY-NOTICES.md">
       <Link>THIRD-PARTY-NOTICES.md</Link>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="..\..\assets\local notes\notes.exe"
+             Condition="Exists('..\..\assets\local notes\notes.exe')">
+      <Link>notes\notes.exe</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <TargetPath>notes\notes.exe</TargetPath>
     </Content>
   </ItemGroup>
 

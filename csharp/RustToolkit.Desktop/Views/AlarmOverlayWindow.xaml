@@ -7,25 +7,34 @@
         WindowStartupLocation="Manual"
         Topmost="True"
         ShowInTaskbar="False"
-        Background="#A51F25"
+        Background="#6E241C"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
-    <Grid x:Name="Root" Background="#A51F25">
+    <Grid x:Name="Root" Background="#6E241C">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <TextBlock Text="RAID ALARM"
+            <TextBlock Text="RAID"
                        HorizontalAlignment="Center"
-                       FontSize="62"
-                       FontWeight="Black"
-                       Foreground="White" />
+                       FontSize="18"
+                       FontWeight="SemiBold"
+                       Foreground="#F0C2B4" />
+            <TextBlock Text="Alarm"
+                       HorizontalAlignment="Center"
+                       FontSize="72"
+                       FontWeight="SemiBold"
+                       Foreground="White"
+                       Margin="0,6,0,0" />
             <TextBlock x:Name="ReasonText"
                        HorizontalAlignment="Center"
-                       FontSize="25"
+                       FontSize="22"
                        Foreground="White"
-                       Margin="0,18,0,0" />
-            <TextBlock Text="Press F8 or click to acknowledge"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       MaxWidth="720"
+                       Margin="0,16,0,0" />
+            <TextBlock Text="Press F8 or click anywhere to stop"
                        HorizontalAlignment="Center"
-                       FontSize="16"
-                       Foreground="#E8DADB"
-                       Margin="0,30,0,0" />
+                       FontSize="15"
+                       Foreground="#F0C2B4"
+                       Margin="0,28,0,0" />
         </StackPanel>
     </Grid>
 </Window>

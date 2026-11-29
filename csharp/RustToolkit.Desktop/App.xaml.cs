@@ -34,11 +34,10 @@ public partial class App : System.Windows.Application
             MainWindow = window;
             window.Show();
         }
-        catch (Exception exception) when (
-            exception is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        catch (Exception exception)
         {
             System.Windows.MessageBox.Show(
-                exception.Message,
+                exception.ToString(),
                 "RustToolkit could not start",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

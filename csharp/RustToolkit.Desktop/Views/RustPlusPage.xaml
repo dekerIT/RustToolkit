@@ -14,18 +14,14 @@
         </Grid.RowDefinitions>
 
         <StackPanel>
-            <TextBlock Text="Rust+ Connection" FontSize="29" FontWeight="Bold" />
-            <TextBlock Text="Pair your Steam account to receive Rust+ smart-alarm and server-pairing events."
-                       Foreground="{StaticResource MutedBrush}"
-                       Margin="0,7,0,0" />
+            <TextBlock Text="Rust+" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="Sign in once, then pair a server in game to get alarms, the map, and device controls."
+                       Style="{StaticResource PageLeadStyle}" />
         </StackPanel>
 
         <Border Grid.Row="2" Background="{StaticResource PanelBackground}" CornerRadius="10" Padding="18">
             <StackPanel>
-                <TextBlock Text="CONNECTION STATUS"
-                           Foreground="{StaticResource MutedBrush}"
-                           FontSize="11"
-                           FontWeight="Bold" />
+                <TextBlock Text="Connection" Style="{StaticResource EyebrowStyle}" />
                 <TextBlock x:Name="StatusText"
                            Text="Rust+ is not connected."
                            FontSize="16"
@@ -62,7 +58,7 @@
 
         <Border Grid.Row="4" Background="{StaticResource PanelBackground}" CornerRadius="10" Padding="18">
             <StackPanel>
-                <TextBlock Text="FIRST-TIME SETUP" FontWeight="SemiBold" />
+                <TextBlock Text="First time" Style="{StaticResource EyebrowStyle}" />
                 <TextBlock Text="A browser window will open for Steam sign-in. After connecting, pair a server and its Smart Alarm/devices through Rust+ in game; paired servers will appear here. A Steam sign-in alone does not pair a server. Credentials are encrypted for this Windows user."
                            Foreground="{StaticResource MutedBrush}"
                            TextWrapping="Wrap"

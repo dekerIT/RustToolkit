@@ -24,6 +24,11 @@ public sealed class RustPlusConnectionService : IDisposable
     private RustPlusStoredProfile? _profile;
     private RustPlusFcm? _listener;
     private volatile bool _listenerConnected;
+    private volatile bool _autoReconnect;
+    private int _reconnectLoopGate;
+    private string? _lastReconnectError;
+    private readonly object _reconnectSync = new();
+    private CancellationTokenSource _reconnectCancel = new();
     private bool _disposed;
 
     public RustPlusConnectionService(RustPlusProfileStore store)
@@ -150,6 +155,7 @@ public sealed class RustPlusConnectionService : IDisposable
     public async Task DisconnectAsync(CancellationToken cancellationToken = default)
     {
         ThrowIfDisposed();
+        StopAutoReconnect();
         await _operationGate.WaitAsync(cancellationToken);
         try
         {
@@ -310,8 +316,13 @@ public sealed class RustPlusConnectionService : IDisposable
             return;
         }
 
-        DisposeListener();
         _disposed = true;
+        StopAutoReconnect();
+        DisposeListener();
+        lock (_reconnectSync)
+        {
+            _reconnectCancel.Dispose();
+        }
     }
 
     private async Task StartListenerAsync(Credentials credentials, CancellationToken cancellationToken)
@@ -341,6 +352,7 @@ public sealed class RustPlusConnectionService : IDisposable
         {
             await listener.ConnectAsync(cancellationToken);
             connected = true;
+            ArmAutoReconnect();
             SetStatus(GetListeningStatus());
         }
         finally
@@ -354,21 +366,51 @@ public sealed class RustPlusConnectionService : IDisposable
 
     private void Listener_Connected(object? sender, EventArgs e)
     {
+        if (!ReferenceEquals(sender, _listener))
+        {
+            return;
+        }
+
         _listenerConnected = true;
+        _lastReconnectError = null;
+        ArmAutoReconnect();
         SetStatus(GetListeningStatus());
     }
 
     private void Listener_Disconnected(object? sender, EventArgs e)
     {
+        if (!ReferenceEquals(sender, _listener))
+        {
+            return;
+        }
+
         _listenerConnected = false;
-        SetStatus("Rust+ notifications disconnected. Select Reconnect to retry.");
+        if (_disposed || !_autoReconnect)
+        {
+            SetStatus("Rust+ notifications disconnected.");
+            return;
+        }
+
+        RequestReconnect();
     }
 
     private void Listener_ErrorOccurred(object? sender, Exception exception)
     {
+        if (!ReferenceEquals(sender, _listener))
+        {
+            return;
+        }
+
         _listenerConnected = false;
-        SetStatus("Rust+ notifications stopped.");
-        ErrorOccurred?.Invoke($"Rust+ notification connection failed: {exception.Message}");
+        if (_disposed || !_autoReconnect)
+        {
+            SetStatus("Rust+ notifications stopped.");
+            ErrorOccurred?.Invoke($"Rust+ notification connection failed: {exception.Message}");
+            return;
+        }
+
+        _lastReconnectError = exception.Message;
+        RequestReconnect();
     }
 
     private void Listener_PersistentIdReceived(object? sender, string persistentId)
@@ -843,25 +885,168 @@ public sealed class RustPlusConnectionService : IDisposable
             ? "Steam sign-in complete. Pair a server in Rust+ to see it here; listening for notifications."
             : "Connected to Rust+ notifications. Listening for alarms and pairings.";
 
-    private void DisposeListener()
+    private void ArmAutoReconnect()
     {
-        if (_listener is null)
+        _autoReconnect = true;
+        lock (_reconnectSync)
+        {
+            if (!_reconnectCancel.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _reconnectCancel.Dispose();
+            _reconnectCancel = new CancellationTokenSource();
+        }
+    }
+
+    private void StopAutoReconnect()
+    {
+        _autoReconnect = false;
+        lock (_reconnectSync)
+        {
+            if (!_reconnectCancel.IsCancellationRequested)
+            {
+                _reconnectCancel.Cancel();
+            }
+        }
+    }
+
+    private CancellationToken CurrentReconnectToken()
+    {
+        lock (_reconnectSync)
+        {
+            return _reconnectCancel.Token;
+        }
+    }
+
+    private void RequestReconnect()
+    {
+        if (_disposed || !_autoReconnect)
         {
             return;
         }
 
-        _listener.Connected -= Listener_Connected;
-        _listener.Disconnected -= Listener_Disconnected;
-        _listener.ErrorOccurred -= Listener_ErrorOccurred;
-        _listener.PersistentIdReceived -= Listener_PersistentIdReceived;
-        _listener.NotificationReceived -= Listener_NotificationReceived;
-        _listener.OnAlarmTriggered -= Listener_AlarmTriggered;
-        _listener.OnPairing -= Listener_OnPairing;
-        _listener.OnServerPairing -= Listener_ServerPairing;
-        _listener.OnEntityPairing -= Listener_EntityPairing;
-        _listener.Dispose();
-        _listener = null;
+        if (Interlocked.CompareExchange(ref _reconnectLoopGate, 1, 0) != 0)
+        {
+            return;
+        }
+
+        _ = ReconnectLoopAsync();
+    }
+
+    private async Task ReconnectLoopAsync()
+    {
+        var delaySeconds = 2;
+        try
+        {
+            while (_autoReconnect && !_disposed && !_listenerConnected)
+            {
+                var token = CurrentReconnectToken();
+                var reason = _lastReconnectError;
+                SetStatus(string.IsNullOrWhiteSpace(reason)
+                    ? $"Rust+ notifications disconnected. Reconnecting in {delaySeconds} seconds…"
+                    : $"Rust+ notifications disconnected. Reconnecting in {delaySeconds} seconds… {reason}");
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(delaySeconds), token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (!_autoReconnect || _disposed || _listenerConnected)
+                {
+                    return;
+                }
+
+                try
+                {
+                    await RestartListenerAsync(token);
+                    if (_listenerConnected)
+                    {
+                        _lastReconnectError = null;
+                        return;
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+                catch (ObjectDisposedException)
+                {
+                    return;
+                }
+                catch (Exception exception)
+                {
+                    _lastReconnectError = exception.Message;
+                }
+
+                delaySeconds = Math.Min(delaySeconds * 2, 60);
+            }
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _reconnectLoopGate, 0);
+        }
+    }
+
+    private async Task RestartListenerAsync(CancellationToken cancellationToken)
+    {
+        await _operationGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (!_autoReconnect || _disposed || _listenerConnected)
+            {
+                return;
+            }
+
+            RustPlusStoredProfile? profile;
+            lock (_profileGate)
+            {
+                profile = _profile;
+            }
+
+            if (profile is null
+                || string.IsNullOrWhiteSpace(profile.CredentialsJson)
+                || string.IsNullOrWhiteSpace(profile.SteamAuthToken))
+            {
+                _autoReconnect = false;
+                SetStatus(string.IsNullOrWhiteSpace(profile?.CredentialsJson)
+                    ? "Rust+ is not connected."
+                    : "Rust+ setup is incomplete. Select Connect Rust+ to finish Steam sign-in.");
+                return;
+            }
+
+            var credentials = CredentialsStore.Deserialize(profile.CredentialsJson);
+            await StartListenerAsync(credentials, cancellationToken);
+        }
+        finally
+        {
+            _operationGate.Release();
+        }
+    }
+
+    private void DisposeListener()
+    {
+        var listener = Interlocked.Exchange(ref _listener, null);
         _listenerConnected = false;
+        if (listener is null)
+        {
+            return;
+        }
+
+        listener.Connected -= Listener_Connected;
+        listener.Disconnected -= Listener_Disconnected;
+        listener.ErrorOccurred -= Listener_ErrorOccurred;
+        listener.PersistentIdReceived -= Listener_PersistentIdReceived;
+        listener.NotificationReceived -= Listener_NotificationReceived;
+        listener.OnAlarmTriggered -= Listener_AlarmTriggered;
+        listener.OnPairing -= Listener_OnPairing;
+        listener.OnServerPairing -= Listener_ServerPairing;
+        listener.OnEntityPairing -= Listener_EntityPairing;
+        listener.Dispose();
     }
 
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);

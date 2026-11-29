@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -27,7 +27,11 @@ public partial class MainWindow : Window
     private readonly TimersPage _timersPage;
     private readonly CraftingPage _craftingPage;
     private readonly RaidPlannerPage _raidPlannerPage;
-    private readonly RustlyApiService _rustlyApiService;
+    private readonly RecyclingPage _recyclingPage;
+    private readonly MonumentsPage _monumentsPage;
+    private readonly CamerasPage _camerasPage;
+    private readonly GeneticsPage _geneticsPage;
+    private readonly CodeRaidPage _codeRaidPage;
     private readonly RustHelpItemService _rustHelpItemService;
     private readonly RustPlusPage _rustPlusPage;
     private readonly SettingsPage _settingsPage;
@@ -55,11 +59,15 @@ public partial class MainWindow : Window
         _preferences = LoadPreferences();
         _keepAwakeService = new KeepAwakeService();
         _keepAwakeEnabled = _preferences.KeepAwakeEnabled;
-        _rustlyApiService = new RustlyApiService();
         _rustHelpItemService = new RustHelpItemService();
         _timersPage = new TimersPage(_timerService);
         _craftingPage = new CraftingPage(_rustHelpItemService, _preferencesStore, _preferences);
-        _raidPlannerPage = new RaidPlannerPage(_rustlyApiService, _rustHelpItemService);
+        _raidPlannerPage = new RaidPlannerPage(_rustHelpItemService);
+        _recyclingPage = new RecyclingPage(_rustHelpItemService);
+        _monumentsPage = new MonumentsPage();
+        _camerasPage = new CamerasPage();
+        _geneticsPage = new GeneticsPage();
+        _codeRaidPage = new CodeRaidPage();
         _rustPlusPage = new RustPlusPage(_rustPlusService);
         _welcomePage = new WelcomePage();
         _welcomePage.ConnectRequested += WelcomePage_ConnectRequested;
@@ -96,6 +104,7 @@ public partial class MainWindow : Window
 
         _applicationIcon = LoadApplicationIcon();
         _trayIcon = CreateTrayIcon(_applicationIcon);
+        DesktopNotifier.Requested += ShowDesktopNotice;
         PageHost.Content = _preferences.OnboardingCompleted ? _craftingPage : _welcomePage;
         SetNavigationVisible(_preferences.OnboardingCompleted);
         SetNavigationSelection(_preferences.OnboardingCompleted ? _craftingPage : null);
@@ -177,13 +186,22 @@ public partial class MainWindow : Window
     private void ShowRustPlusPage_Click(object sender, RoutedEventArgs e) => NavigateTo(_rustPlusPage);
 
     private void ShowRaidPlannerPage_Click(object sender, RoutedEventArgs e) => NavigateTo(_raidPlannerPage);
+    private void ShowRecyclingPage_Click(object sender, RoutedEventArgs e) => NavigateTo(_recyclingPage);
+
+    private void ShowMonumentsPage_Click(object sender, RoutedEventArgs e) => NavigateTo(_monumentsPage);
+
+    private void ShowCamerasPage_Click(object sender, RoutedEventArgs e) => NavigateTo(_camerasPage);
+
+    private void ShowGeneticsPage_Click(object sender, RoutedEventArgs e) => NavigateTo(_geneticsPage);
+
+    private void ShowCodeRaidPage_Click(object sender, RoutedEventArgs e) => NavigateTo(_codeRaidPage);
 
     private void ShowSettingsPage_Click(object sender, RoutedEventArgs e) => NavigateTo(_settingsPage);
 
     private void SetNavigationVisible(bool visible)
     {
         NavigationPanel.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        NavigationColumn.Width = visible ? new GridLength(224) : new GridLength(0);
+        NavigationRow.Height = visible ? GridLength.Auto : new GridLength(0);
     }
 
     private void NavigateTo(object page)
@@ -221,11 +239,38 @@ public partial class MainWindow : Window
         CraftingNavigationButton.IsChecked = ReferenceEquals(page, _craftingPage);
         RustPlusNavigationButton.IsChecked = ReferenceEquals(page, _rustPlusPage);
         RaidPlannerNavigationButton.IsChecked = ReferenceEquals(page, _raidPlannerPage);
+        RecyclingNavigationButton.IsChecked = ReferenceEquals(page, _recyclingPage);
+        MonumentsNavigationButton.IsChecked = ReferenceEquals(page, _monumentsPage);
+        CamerasNavigationButton.IsChecked = ReferenceEquals(page, _camerasPage);
+        GeneticsNavigationButton.IsChecked = ReferenceEquals(page, _geneticsPage);
+        CodeRaidNavigationButton.IsChecked = ReferenceEquals(page, _codeRaidPage);
         SettingsNavigationButton.IsChecked = ReferenceEquals(page, _settingsPage);
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        try
+        {
+            await _rustHelpItemService.InitializeAsync(RustHelpBrowser);
+        }
+        catch (Exception exception) when (
+            exception is InvalidOperationException
+                or TimeoutException
+                or System.Net.Http.HttpRequestException
+                or IOException
+                or UnauthorizedAccessException)
+        {
+            if (ReferenceEquals(PageHost.Content, _welcomePage))
+            {
+                System.Windows.MessageBox.Show(
+                    this,
+                    $"RustHelp item data is unavailable:\n{exception.Message}",
+                    "RustToolkit",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
         try
         {
             await _rustPlusService.RestoreAsync();
@@ -360,6 +405,13 @@ public partial class MainWindow : Window
         _trayIcon.ShowBalloonTip(5000);
     }
 
+    private void ShowDesktopNotice(string title, string text)
+    {
+        _trayIcon.BalloonTipTitle = title;
+        _trayIcon.BalloonTipText = text;
+        _trayIcon.ShowBalloonTip(8000);
+    }
+
     private void TimerService_StorageError(string message)
     {
         System.Windows.MessageBox.Show(
@@ -480,7 +532,6 @@ public partial class MainWindow : Window
         _alarmService.Stop();
         _timerService.Dispose();
         _rustPlusService.Dispose();
-        _rustlyApiService.Dispose();
         _rustHelpItemService.Dispose();
         try
         {

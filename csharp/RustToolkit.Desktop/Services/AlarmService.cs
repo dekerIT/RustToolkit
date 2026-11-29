@@ -100,6 +100,11 @@ public sealed class AlarmService : IDisposable
         Directory.CreateDirectory(directory);
 
         var path = Path.Combine(directory, "alarm-tone.wav");
+        if (File.Exists(path))
+        {
+            return path;
+        }
+
         const int sampleRate = 22050;
         const double durationSeconds = 1.4;
         const int bitsPerSample = 16;

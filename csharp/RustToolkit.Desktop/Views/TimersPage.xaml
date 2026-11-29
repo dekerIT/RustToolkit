@@ -5,81 +5,151 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="20" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="12" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel>
-            <TextBlock Text="Timers" FontSize="29" FontWeight="Bold" />
-            <TextBlock Text="Named countdowns are saved locally and resume when the app restarts."
-                       Foreground="{StaticResource MutedBrush}"
-                       Margin="0,7,0,0" />
+        <StackPanel x:Name="ComposerRoot"
+                    HorizontalAlignment="Center"
+                    Margin="0,12,0,8">
+            <StackPanel.RenderTransform>
+                <TranslateTransform />
+            </StackPanel.RenderTransform>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <StackPanel Width="132" Margin="0,0,18,0">
+                    <TextBox x:Name="HoursBox"
+                             Text="00"
+                             FontFamily="Consolas"
+                             FontSize="68"
+                             FontWeight="SemiBold"
+                             TextAlignment="Center"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="0"
+                             MaxLength="2"
+                             CaretBrush="{StaticResource AccentBrush}"
+                             GotFocus="DigitBox_GotFocus"
+                             LostFocus="DigitBox_LostFocus"
+                             PreviewTextInput="DigitBox_PreviewTextInput" />
+                    <TextBlock Text="hours"
+                               HorizontalAlignment="Center"
+                               Foreground="{StaticResource MutedBrush}"
+                               FontSize="12"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+                <StackPanel Width="132" Margin="0,0,18,0">
+                    <TextBox x:Name="MinutesBox"
+                             Text="00"
+                             FontFamily="Consolas"
+                             FontSize="68"
+                             FontWeight="SemiBold"
+                             TextAlignment="Center"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="0"
+                             MaxLength="2"
+                             CaretBrush="{StaticResource AccentBrush}"
+                             GotFocus="DigitBox_GotFocus"
+                             LostFocus="DigitBox_LostFocus"
+                             PreviewTextInput="DigitBox_PreviewTextInput" />
+                    <TextBlock Text="min"
+                               HorizontalAlignment="Center"
+                               Foreground="{StaticResource MutedBrush}"
+                               FontSize="12"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+                <StackPanel Width="132">
+                    <TextBox x:Name="SecondsBox"
+                             Text="00"
+                             FontFamily="Consolas"
+                             FontSize="68"
+                             FontWeight="SemiBold"
+                             TextAlignment="Center"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Padding="0"
+                             MaxLength="2"
+                             CaretBrush="{StaticResource AccentBrush}"
+                             GotFocus="DigitBox_GotFocus"
+                             LostFocus="DigitBox_LostFocus"
+                             PreviewTextInput="DigitBox_PreviewTextInput" />
+                    <TextBlock Text="sec"
+                               HorizontalAlignment="Center"
+                               Foreground="{StaticResource MutedBrush}"
+                               FontSize="12"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <Grid Width="280" Margin="0,18,0,0" HorizontalAlignment="Center">
+                <TextBlock x:Name="NameHint"
+                           Text="Timer name"
+                           Foreground="{StaticResource MutedBrush}"
+                           FontSize="18"
+                           HorizontalAlignment="Center"
+                           IsHitTestVisible="False" />
+                <TextBox x:Name="TimerNameBox"
+                         FontSize="18"
+                         TextAlignment="Center"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         Padding="0"
+                         TextChanged="TimerNameBox_TextChanged" />
+            </Grid>
+
+            <Button x:Name="AddButton"
+                    Content="Add timer"
+                    Style="{StaticResource PrimaryButtonStyle}"
+                    HorizontalAlignment="Center"
+                    Margin="0,22,0,0"
+                    Click="AddTimer_Click" />
+            <TextBlock x:Name="ErrorText"
+                       Foreground="{StaticResource ErrorBrush}"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       MaxWidth="420"
+                       Margin="0,12,0,0"
+                       Visibility="Collapsed" />
         </StackPanel>
 
-        <Border Grid.Row="2" Background="{StaticResource PanelBackground}" CornerRadius="10" Padding="16">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="130" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBox x:Name="TimerNameBox"
-                         VerticalContentAlignment="Center"
-                         Margin="0,0,10,0"
-                         ToolTip="Timer name" />
-                <TextBox x:Name="MinutesBox"
-                         Grid.Column="1"
-                         Text="30"
-                         VerticalContentAlignment="Center"
-                         Margin="0,0,10,0"
-                         ToolTip="Duration in minutes" />
-                <Button Grid.Column="2"
-                        Content="Add Timer"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        Click="AddTimer_Click" />
-            </Grid>
-        </Border>
-
-        <TextBlock x:Name="ErrorText"
-                   Grid.Row="4"
-                   Foreground="{StaticResource ErrorBrush}"
-                   Visibility="Collapsed" />
-
-        <ScrollViewer Grid.Row="5" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
             <ItemsControl x:Name="TimerList">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource PanelBackground}"
-                                CornerRadius="8"
-                                Padding="15"
-                                Margin="0,0,0,9">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Name}"
-                                               FontSize="16"
-                                               FontWeight="SemiBold" />
-                                </StackPanel>
-                                <TextBlock Grid.Column="1"
-                                           Text="{Binding RemainingText}"
-                                           VerticalAlignment="Center"
-                                           FontSize="20"
+                        <StackPanel HorizontalAlignment="Center" Margin="0,18,0,6">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Text="{Binding HoursText}"
+                                           FontFamily="Consolas"
+                                           FontSize="42"
                                            FontWeight="SemiBold"
-                                           Margin="0,0,18,0" />
-                                <Button Grid.Column="2"
-                                        Content="Cancel"
-                                        Tag="{Binding Id}"
-                                        VerticalAlignment="Center"
-                                        Click="RemoveTimer_Click" />
-                            </Grid>
-                        </Border>
+                                           Width="86"
+                                           TextAlignment="Center" />
+                                <TextBlock Text="{Binding MinutesText}"
+                                           FontFamily="Consolas"
+                                           FontSize="42"
+                                           FontWeight="SemiBold"
+                                           Width="86"
+                                           TextAlignment="Center" />
+                                <TextBlock Text="{Binding SecondsText}"
+                                           FontFamily="Consolas"
+                                           FontSize="42"
+                                           FontWeight="SemiBold"
+                                           Width="86"
+                                           TextAlignment="Center"
+                                           Foreground="{StaticResource AccentBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Name}"
+                                       HorizontalAlignment="Center"
+                                       FontSize="16"
+                                       Foreground="{StaticResource MutedBrush}"
+                                       Margin="0,6,0,0" />
+                            <Button Content="Cancel"
+                                    Tag="{Binding Id}"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,8,0,0"
+                                    Padding="12,6"
+                                    Click="RemoveTimer_Click" />
+                        </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

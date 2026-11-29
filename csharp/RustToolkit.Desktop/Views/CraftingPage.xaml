@@ -1,7 +1,6 @@
 <UserControl x:Class="RustToolkit.Desktop.Views.CraftingPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
              Background="{StaticResource AppBackground}"
              Loaded="CraftingPage_Loaded">
     <UserControl.Resources>
@@ -172,10 +171,9 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Crafting &amp; Item Search" FontSize="29" FontWeight="Bold" />
-                <TextBlock Text="Search Rust items for recipes, research costs, and listed loot sources."
-                           Foreground="{StaticResource MutedBrush}"
-                           Margin="0,7,0,0" />
+                <TextBlock Text="Crafting" Style="{StaticResource PageTitleStyle}" />
+                <TextBlock Text="Search an item, then see the recipe, research cost, and what it breaks down to."
+                           Style="{StaticResource PageLeadStyle}" />
             </StackPanel>
             <StackPanel Grid.Column="1" HorizontalAlignment="Right">
                 <Button x:Name="RefreshButton"
@@ -205,11 +203,9 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <TextBlock Text="SEARCH ITEMS"
-                               Foreground="{StaticResource MutedBrush}"
-                               FontSize="11"
-                               FontWeight="Bold"
-                               Margin="4,0,4,6" />
+                    <TextBlock Text="Find an item"
+                               Style="{StaticResource EyebrowStyle}"
+                               Margin="4,0,4,8" />
                     <TextBox x:Name="SearchBox"
                              Grid.Row="1"
                              VerticalContentAlignment="Center"
@@ -472,10 +468,5 @@
                    TextWrapping="Wrap"
                    Margin="0,8,0,0"
                    Visibility="Collapsed" />
-        <wv2:WebView2 x:Name="RustHelpBrowser"
-                      Width="1"
-                      Height="1"
-                      Visibility="Hidden"
-                      IsHitTestVisible="False" />
     </Grid>
 </UserControl>
