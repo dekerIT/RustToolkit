@@ -14,7 +14,7 @@ public partial class CodeRaidPage : System.Windows.Controls.UserControl
     private readonly DispatcherTimer _slot = new();
     private readonly List<ArchiveRow> _archive = [];
     private int _countdownLeft;
-    private int _code;
+    private int _index;
     private double _seconds = 4.5;
     private bool _hold;
     private bool _notify;
@@ -40,16 +40,9 @@ public partial class CodeRaidPage : System.Windows.Controls.UserControl
             return;
         }
 
-        var startText = new string(StartBox.Text.Where(char.IsDigit).ToArray());
-        if (startText.Length is 0 or > 4 || !int.TryParse(startText, out var start) || start > 9999)
-        {
-            SetupError.Text = "The first code is four digits, from 0000 to 9999.";
-            return;
-        }
-
         SetupError.Text = string.Empty;
         _seconds = seconds;
-        _code = start;
+        _index = 0;
         _notify = NotifyChoice.IsChecked == true;
         _hold = HoldChoice.IsChecked == true;
         _slot.Interval = TimeSpan.FromSeconds(_seconds);
@@ -85,15 +78,15 @@ public partial class CodeRaidPage : System.Windows.Controls.UserControl
 
     private void ShowCurrent()
     {
-        if (_code > 9999)
+        if (_index >= CommonCodes.All.Count)
         {
             Stop_Click(this, new RoutedEventArgs());
-            RunHint.Text = "Every code from the start through 9999 is in the archive.";
+            RunHint.Text = "Every code in the common list is in the archive.";
             return;
         }
 
         ResetLive();
-        LiveCode.Text = _code.ToString("0000");
+        LiveCode.Text = CommonCodes.All[_index];
         if (_notify)
         {
             DesktopNotifier.Show("RustToolkit code", LiveCode.Text);
@@ -144,7 +137,7 @@ public partial class CodeRaidPage : System.Windows.Controls.UserControl
 
         if (_hold && !matched)
         {
-            _code++;
+            _index++;
             _busy = false;
             ShowCurrent();
             return;
@@ -168,7 +161,7 @@ public partial class CodeRaidPage : System.Windows.Controls.UserControl
                 return;
             }
 
-            _code++;
+            _index++;
             ShowCurrent();
         };
         LiveShift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, slide);
@@ -185,7 +178,6 @@ public partial class CodeRaidPage : System.Windows.Controls.UserControl
         ResetLive();
         RunPanel.Visibility = Visibility.Collapsed;
         SetupPanel.Visibility = Visibility.Visible;
-        StartBox.Text = Math.Min(_code, 9999).ToString("0000");
     }
 
     private void Page_Unloaded(object sender, RoutedEventArgs e)

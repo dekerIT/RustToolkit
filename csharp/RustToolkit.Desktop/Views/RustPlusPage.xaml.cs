@@ -17,12 +17,19 @@ namespace RustToolkit.Desktop.Views;
 public partial class RustPlusPage : System.Windows.Controls.UserControl
 {
     private readonly RustPlusConnectionService _service;
+    private readonly AppPreferencesStore _preferencesStore;
+    private readonly AppPreferences _preferences;
     private bool? _selectedDeviceActive;
 
-    public RustPlusPage(RustPlusConnectionService service)
+    public RustPlusPage(
+        RustPlusConnectionService service,
+        AppPreferencesStore preferencesStore,
+        AppPreferences preferences)
     {
         InitializeComponent();
         _service = service;
+        _preferencesStore = preferencesStore;
+        _preferences = preferences;
         StatusText.Text = service.Status;
         RefreshSavedProfile();
         service.StatusChanged += Service_StatusChanged;
@@ -90,12 +97,34 @@ public partial class RustPlusPage : System.Windows.Controls.UserControl
     {
         var steamId = _service.SteamId;
         var isConnected = steamId is not null;
+        var hideSteamId = _preferences.HideSteamId;
         SteamAccountText.Text = steamId is ulong accountId
-            ? $"Steam account connected · SteamID {accountId}"
+            ? hideSteamId
+                ? "Steam account connected · SteamID hidden"
+                : $"Steam account connected · SteamID {accountId}"
             : "Steam account not connected.";
+        SteamIdVisibilityButton.Visibility = isConnected ? Visibility.Visible : Visibility.Collapsed;
+        SteamIdVisibilityButton.Content = hideSteamId ? "Show SteamID" : "Hide SteamID";
         ConnectButton.Visibility = isConnected ? Visibility.Collapsed : Visibility.Visible;
         ReconnectButton.Visibility = isConnected ? Visibility.Visible : Visibility.Collapsed;
         DisconnectButton.Visibility = isConnected ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ToggleSteamId_Click(object sender, RoutedEventArgs e)
+    {
+        _preferences.HideSteamId = !_preferences.HideSteamId;
+        try
+        {
+            _preferencesStore.Save(_preferences);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _preferences.HideSteamId = !_preferences.HideSteamId;
+            ShowError($"Could not save the SteamID setting: {exception.Message}");
+            return;
+        }
+
+        UpdateAuthenticationButtons();
     }
 
     private async void Disconnect_Click(object sender, RoutedEventArgs e)

@@ -29,19 +29,20 @@ public partial class RecyclingPage : System.Windows.Controls.UserControl
 {
     private static readonly string[] CategoryOrder =
     [
-        "Components",
+        "Weapons",
         "Construction",
+        "Items",
         "Resources",
-        "Clothing",
+        "Clothes",
         "Tools",
         "Medical",
         "Food",
-        "Weapons",
         "Ammo",
         "Traps",
+        "Components",
         "Electrical",
+        "Fun",
         "Misc",
-        "Other",
     ];
 
     private readonly RustHelpItemService _service;
@@ -95,7 +96,7 @@ public partial class RecyclingPage : System.Windows.Controls.UserControl
             .Select(group => new CategoryViewModel(
                 group.Key,
                 group.OrderBy(item => item.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList(),
-                isExpanded: !string.IsNullOrEmpty(query) || group.Key == "A"))
+                isExpanded: !string.IsNullOrEmpty(query) || group.Key == "Weapons"))
             .OrderBy(group =>
             {
                 var index = Array.IndexOf(CategoryOrder, group.Name);
@@ -108,7 +109,7 @@ public partial class RecyclingPage : System.Windows.Controls.UserControl
     }
 
     private static string CategoryName(RustHelpItemSummary item) =>
-        string.IsNullOrWhiteSpace(item.DisplayName) ? "#" : char.ToUpperInvariant(item.DisplayName[0]).ToString();
+        string.IsNullOrWhiteSpace(item.Category) ? "Misc" : item.Category;
 
     private void ItemTree_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
     {

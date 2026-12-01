@@ -27,9 +27,29 @@ jobs:
       - name: Verify Notes app is included
         shell: pwsh
         run: |
-          $notesExecutable = Join-Path publish 'notes\notes.exe'
+          $notesDir = Join-Path publish 'notes'
+          $notesExecutable = Join-Path $notesDir 'notes.exe'
           if (Test-Path -LiteralPath $notesExecutable) {
-            Write-Host "Notes executable included: $notesExecutable"
+            $required = @(
+              'package.json',
+              'assets\version.ini',
+              'config\apphost.json'
+            )
+            $missing = @()
+            foreach ($relative in $required) {
+              if (-not (Test-Path -LiteralPath (Join-Path $notesDir $relative))) {
+                $missing += $relative
+              }
+            }
+            $locales = Join-Path $notesDir 'locales'
+            $localeFiles = @(Get-ChildItem -LiteralPath $locales -File -ErrorAction SilentlyContinue)
+            if ($localeFiles.Count -eq 0) {
+              $missing += 'locales'
+            }
+            if ($missing.Count -gt 0) {
+              throw "Notes app is missing files that must ship beside notes.exe: $($missing -join ', ')"
+            }
+            Write-Host "Notes app included with support folders: $notesDir"
           } else {
             Write-Host "Notes executable was not in the project, so this build ships without it."
           }

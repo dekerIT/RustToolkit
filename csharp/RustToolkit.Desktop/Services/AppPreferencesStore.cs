@@ -56,6 +56,7 @@ public sealed class AppPreferencesStore
 public sealed class AppPreferences
 {
     public bool KeepAwakeEnabled { get; set; }
+    public bool HideSteamId { get; set; }
     public bool OnboardingCompleted { get; set; }
     public List<string> FavoriteCraftingShortNames { get; set; } = [];
 }

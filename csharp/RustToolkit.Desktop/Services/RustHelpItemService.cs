@@ -159,6 +159,7 @@ public sealed class RustHelpItemService : IDisposable
                 JsonOptions,
                 cancellationToken);
             ValidateCatalog(catalog);
+            ApplyCategories(catalog!);
             return catalog;
         }
         catch (JsonException exception)
@@ -189,6 +190,7 @@ public sealed class RustHelpItemService : IDisposable
                 Items = items ?? [],
             };
             ValidateCatalog(catalog);
+            ApplyCategories(catalog);
             return catalog;
         }
         finally
@@ -540,6 +542,21 @@ public sealed class RustHelpItemService : IDisposable
                 || string.Equals(uri.Host, "rusthelp.com", StringComparison.OrdinalIgnoreCase))
                 ? uri.AbsoluteUri
                 : string.Empty;
+
+    private static void ApplyCategories(RustHelpCatalog catalog)
+    {
+        var shortNames = catalog.Items
+            .Select(item => item.ShortName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        catalog.Items.RemoveAll(item =>
+            ItemCategories.IsCosmeticSkin(item.ShortName, item.DisplayName, shortNames));
+        foreach (var item in catalog.Items)
+        {
+            item.Category = ItemCategories.ByShortName.TryGetValue(item.ShortName, out var category)
+                ? category
+                : "Misc";
+        }
+    }
 
     private static void ValidateCatalog(RustHelpCatalog? catalog)
     {

@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>..\..\assets\RustToolkit.ico</ApplicationIcon>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,12 +28,18 @@
       <Link>THIRD-PARTY-NOTICES.md</Link>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
-    <Content Include="..\..\assets\local notes\notes.exe"
+    <EmbeddedResource Include="..\..\assets\item-categories.json">
+      <LogicalName>RustToolkit.Desktop.item-categories.json</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\assets\common-codes.txt">
+      <LogicalName>RustToolkit.Desktop.common-codes.txt</LogicalName>
+    </EmbeddedResource>
+    <Content Include="..\..\assets\local notes\**\*"
              Condition="Exists('..\..\assets\local notes\notes.exe')">
-      <Link>notes\notes.exe</Link>
+      <Link>notes\%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <TargetPath>notes\notes.exe</TargetPath>
+      <TargetPath>notes\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
     </Content>
   </ItemGroup>
 

@@ -68,7 +68,7 @@ public partial class MainWindow : Window
         _camerasPage = new CamerasPage();
         _geneticsPage = new GeneticsPage();
         _codeRaidPage = new CodeRaidPage();
-        _rustPlusPage = new RustPlusPage(_rustPlusService);
+        _rustPlusPage = new RustPlusPage(_rustPlusService, _preferencesStore, _preferences);
         _welcomePage = new WelcomePage();
         _welcomePage.ConnectRequested += WelcomePage_ConnectRequested;
         _welcomePage.ContinueWithoutAccountRequested += WelcomePage_ContinueWithoutAccountRequested;
