@@ -1,5 +1,5 @@
-﻿using System.IO;
-using System.ComponentModel;
+﻿using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using RustToolkit.Desktop.Services;
 
@@ -28,6 +28,7 @@ public partial class App : System.Windows.Application
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
+
         try
         {
             var window = new MainWindow();

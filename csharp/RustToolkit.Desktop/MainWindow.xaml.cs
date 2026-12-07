@@ -46,6 +46,8 @@ public partial class MainWindow : Window
     private readonly AppPreferences _preferences;
     private readonly KeepAwakeService _keepAwakeService;
     private bool _keepAwakeEnabled;
+    private static readonly TimeSpan RaidSessionLength = TimeSpan.FromMinutes(10);
+    private DateTime _raidSessionUntilUtc;
 
     public MainWindow()
     {
@@ -72,14 +74,23 @@ public partial class MainWindow : Window
         _welcomePage = new WelcomePage();
         _welcomePage.ConnectRequested += WelcomePage_ConnectRequested;
         _welcomePage.ContinueWithoutAccountRequested += WelcomePage_ContinueWithoutAccountRequested;
-        _settingsPage = new SettingsPage(IsStartupEnabled(), _keepAwakeEnabled);
+        _settingsPage = new SettingsPage(
+            IsStartupEnabled(),
+            _keepAwakeEnabled,
+            _preferences.ShowRaidAlarm ?? true,
+            _preferences.ShowRaidNotifications ?? true,
+            _preferences.LaunchRustOnRaid,
+            _preferences.RaidAlarmSoundPath ?? "",
+            string.IsNullOrWhiteSpace(_preferences.RaidRocketLabel) ? "Rockets" : _preferences.RaidRocketLabel,
+            string.IsNullOrWhiteSpace(_preferences.RaidC4Label) ? "C4" : _preferences.RaidC4Label,
+            string.IsNullOrWhiteSpace(_preferences.RaidExplosiveAmmoLabel) ? "Explosive ammo" : _preferences.RaidExplosiveAmmoLabel);
 
-        _alarmService.Triggered += AlarmService_Triggered;
         _alarmService.Stopped += AlarmService_Stopped;
         _timerService.NotificationRequested += TimerService_NotificationRequested;
         _timerService.StorageError += TimerService_StorageError;
         _settingsPage.StartupSettingChanged += SettingsPage_StartupSettingChanged;
         _settingsPage.KeepAwakeSettingChanged += SettingsPage_KeepAwakeSettingChanged;
+        _settingsPage.RaidSettingsChanged += SettingsPage_RaidSettingsChanged;
         _rustPlusService.AlarmTriggered += RustPlusService_AlarmTriggered;
         _rustPlusPage.DisconnectCompleted += RustPlusPage_DisconnectCompleted;
 
@@ -371,17 +382,73 @@ public partial class MainWindow : Window
         }
     }
 
-    private void RustPlusService_AlarmTriggered(string reason) =>
-        Dispatcher.BeginInvoke(() => _alarmService.Trigger(reason));
+    private void RustPlusService_AlarmTriggered(string title, string message) =>
+        Dispatcher.BeginInvoke(() => HandleRaidAlarm(title, message));
 
-    private void AlarmService_Triggered(string reason)
+    private void HandleRaidAlarm(string title, string message)
+    {
+        var freshRaid = DateTime.UtcNow >= _raidSessionUntilUtc;
+        _raidSessionUntilUtc = DateTime.UtcNow + RaidSessionLength;
+
+        var kind = RaidExplosiveClassifier.Classify(title, message);
+        var headline = RaidExplosiveClassifier.Headline(kind, title, message, _preferences);
+        var detail = RaidExplosiveClassifier.Detail(title, message, headline);
+
+        if (freshRaid && _preferences.LaunchRustOnRaid && !RustGameLauncher.IsRunning())
+        {
+            try
+            {
+                RustGameLauncher.Launch();
+            }
+            catch (Exception exception) when (
+                exception is Win32Exception or InvalidOperationException or IOException)
+            {
+                if (_preferences.ShowRaidNotifications ?? true)
+                {
+                    ShowDesktopNotice("RustToolkit", "Could not start Rust. Open it from Steam.");
+                }
+            }
+        }
+
+        if (freshRaid)
+        {
+            if (_preferences.ShowRaidAlarm ?? true)
+            {
+                _alarmService.Start(_preferences.RaidAlarmSoundPath);
+                ShowAlarmOverlay(headline, detail);
+            }
+            else if (_preferences.ShowRaidNotifications ?? true)
+            {
+                ShowDesktopNotice(headline, detail);
+            }
+
+            return;
+        }
+
+        if (_alarmWindows.Count > 0)
+        {
+            foreach (var window in _alarmWindows)
+            {
+                window.Update(headline, detail);
+            }
+
+            return;
+        }
+
+        if (_preferences.ShowRaidNotifications ?? true)
+        {
+            ShowDesktopNotice(headline, detail);
+        }
+    }
+
+    private void ShowAlarmOverlay(string headline, string detail)
     {
         CloseAlarmWindows();
 
         foreach (var screen in Forms.Screen.AllScreens)
         {
             var bounds = screen.Bounds;
-            var window = new AlarmOverlayWindow(reason, _alarmService.Stop)
+            var window = new AlarmOverlayWindow(headline, detail, _alarmService.Stop)
             {
                 Left = bounds.Left,
                 Top = bounds.Top,
@@ -439,6 +506,20 @@ public partial class MainWindow : Window
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);
         }
+    }
+
+    private void SettingsPage_RaidSettingsChanged()
+    {
+        _preferences.ShowRaidAlarm = _settingsPage.ShowRaidAlarm;
+        _preferences.ShowRaidNotifications = _settingsPage.ShowRaidNotifications;
+        _preferences.LaunchRustOnRaid = _settingsPage.LaunchRustOnRaid;
+        _preferences.RaidAlarmSoundPath = string.IsNullOrWhiteSpace(_settingsPage.RaidSoundPath)
+            ? null
+            : _settingsPage.RaidSoundPath;
+        _preferences.RaidRocketLabel = _settingsPage.RocketLabel;
+        _preferences.RaidC4Label = _settingsPage.C4Label;
+        _preferences.RaidExplosiveAmmoLabel = _settingsPage.ExplosiveAmmoLabel;
+        SavePreferences();
     }
 
     private void SettingsPage_KeepAwakeSettingChanged(bool enabled)

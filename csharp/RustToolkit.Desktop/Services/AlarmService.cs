@@ -1,24 +1,27 @@
-﻿using System.Media;
-using System.Text;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.ComponentModel;
+using System.Media;
+using System.Text;
+using System.Windows.Media;
 
 namespace RustToolkit.Desktop.Services;
 
 public sealed class AlarmService : IDisposable
 {
-    private readonly SoundPlayer _player;
+    private readonly SoundPlayer _builtInPlayer;
+    private SoundPlayer? _customPlayer;
+    private MediaPlayer? _media;
+    private bool _loopMedia;
     private bool _audioAvailable;
     private bool _disposed;
 
     public AlarmService()
     {
-        var sirenPath = CreateSirenFile();
-        _player = new SoundPlayer(sirenPath);
+        _builtInPlayer = new SoundPlayer(CreateSirenFile());
         try
         {
-            _player.Load();
+            _builtInPlayer.Load();
             _audioAvailable = true;
         }
         catch (Exception exception) when (
@@ -30,42 +33,17 @@ public sealed class AlarmService : IDisposable
 
     public bool IsActive { get; private set; }
 
-    public event Action<string>? Triggered;
     public event Action? Stopped;
 
-    public void Trigger(string reason)
+    public void Start(string? customSoundPath)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        var normalizedReason = string.IsNullOrWhiteSpace(reason) ? "Alarm" : reason.Trim();
+        StopPlayback();
         IsActive = true;
-        if (_audioAvailable)
+        if (!TryPlayCustom(customSoundPath))
         {
-            try
-            {
-                _player.PlayLooping();
-            }
-            catch (Exception exception) when (
-                exception is IOException or InvalidOperationException or Win32Exception)
-            {
-                _audioAvailable = false;
-                Trace.TraceError($"Could not play the alarm sound: {exception}");
-            }
+            PlayBuiltIn();
         }
-
-        if (!_audioAvailable)
-        {
-            try
-            {
-                SystemSounds.Exclamation.Play();
-            }
-            catch (Exception exception) when (
-                exception is InvalidOperationException or Win32Exception)
-            {
-                Trace.TraceError($"Could not play the fallback alarm sound: {exception}");
-            }
-        }
-
-        Triggered?.Invoke(normalizedReason);
     }
 
     public void Stop()
@@ -76,7 +54,7 @@ public sealed class AlarmService : IDisposable
         }
 
         IsActive = false;
-        _player.Stop();
+        StopPlayback();
         Stopped?.Invoke();
     }
 
@@ -88,8 +66,134 @@ public sealed class AlarmService : IDisposable
         }
 
         Stop();
-        _player.Dispose();
+        StopPlayback();
+        _builtInPlayer.Dispose();
+        _customPlayer?.Dispose();
         _disposed = true;
+    }
+
+    private bool TryPlayCustom(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (Path.GetExtension(path).Equals(".wav", StringComparison.OrdinalIgnoreCase))
+            {
+                _customPlayer?.Dispose();
+                _customPlayer = new SoundPlayer(path);
+                _customPlayer.PlayLooping();
+                return true;
+            }
+
+            _loopMedia = true;
+            _media = new MediaPlayer();
+            _media.MediaEnded += Media_Ended;
+            _media.MediaFailed += Media_Failed;
+            _media.Open(new Uri(path, UriKind.Absolute));
+            _media.Play();
+            return true;
+        }
+        catch (Exception exception) when (
+            exception is IOException
+                or InvalidOperationException
+                or Win32Exception
+                or NotSupportedException
+                or UriFormatException
+                or UnauthorizedAccessException)
+        {
+            Trace.TraceError($"Could not play the custom alarm sound: {exception}");
+            StopCustomPlayback();
+            return false;
+        }
+    }
+
+    private void Media_Ended(object? sender, EventArgs e)
+    {
+        if (!_loopMedia || _media is null)
+        {
+            return;
+        }
+
+        _media.Position = TimeSpan.Zero;
+        _media.Play();
+    }
+
+    private void Media_Failed(object? sender, ExceptionEventArgs e)
+    {
+        Trace.TraceError($"Could not play the custom alarm sound: {e.ErrorException}");
+        StopCustomPlayback();
+        if (IsActive)
+        {
+            PlayBuiltIn();
+        }
+    }
+
+    private void PlayBuiltIn()
+    {
+        if (_audioAvailable)
+        {
+            try
+            {
+                _builtInPlayer.PlayLooping();
+                return;
+            }
+            catch (Exception exception) when (
+                exception is IOException or InvalidOperationException or Win32Exception)
+            {
+                _audioAvailable = false;
+                Trace.TraceError($"Could not play the alarm sound: {exception}");
+            }
+        }
+
+        try
+        {
+            SystemSounds.Exclamation.Play();
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
+        {
+            Trace.TraceError($"Could not play the fallback alarm sound: {exception}");
+        }
+    }
+
+    private void StopPlayback()
+    {
+        StopCustomPlayback();
+        try
+        {
+            _builtInPlayer.Stop();
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
+        {
+            Trace.TraceError($"Could not stop the alarm sound: {exception}");
+        }
+    }
+
+    private void StopCustomPlayback()
+    {
+        _loopMedia = false;
+        try
+        {
+            _customPlayer?.Stop();
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or Win32Exception)
+        {
+            Trace.TraceError($"Could not stop the custom alarm sound: {exception}");
+        }
+
+        if (_media is null)
+        {
+            return;
+        }
+
+        _media.MediaEnded -= Media_Ended;
+        _media.MediaFailed -= Media_Failed;
+        _media.Stop();
+        _media.Close();
+        _media = null;
     }
 
     private static string CreateSirenFile()

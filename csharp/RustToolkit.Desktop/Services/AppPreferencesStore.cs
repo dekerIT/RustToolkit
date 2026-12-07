@@ -58,5 +58,12 @@ public sealed class AppPreferences
     public bool KeepAwakeEnabled { get; set; }
     public bool HideSteamId { get; set; }
     public bool OnboardingCompleted { get; set; }
+    public bool? ShowRaidAlarm { get; set; }
+    public bool? ShowRaidNotifications { get; set; }
+    public bool LaunchRustOnRaid { get; set; }
+    public string? RaidAlarmSoundPath { get; set; }
+    public string? RaidRocketLabel { get; set; }
+    public string? RaidC4Label { get; set; }
+    public string? RaidExplosiveAmmoLabel { get; set; }
     public List<string> FavoriteCraftingShortNames { get; set; } = [];
 }

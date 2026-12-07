@@ -2,38 +2,110 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{StaticResource AppBackground}">
-    <StackPanel MaxWidth="640" HorizontalAlignment="Left">
-        <TextBlock Text="Settings" Style="{StaticResource PageTitleStyle}" />
-        <TextBlock Text="How RustToolkit sits on this Windows PC." Style="{StaticResource PageLeadStyle}" Margin="0,8,0,22" />
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="640" HorizontalAlignment="Left" Margin="0,0,16,28">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="How RustToolkit sits on this Windows PC." Style="{StaticResource PageLeadStyle}" Margin="0,8,0,22" />
 
-        <Border Background="{StaticResource PanelBackground}"
-                BorderBrush="{StaticResource PanelBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="16"
-                Padding="20">
-            <StackPanel>
-                <CheckBox x:Name="StartupCheckBox"
-                          Content="Start with Windows"
-                          Checked="StartupCheckBox_Changed"
-                          Unchecked="StartupCheckBox_Changed" />
-                <TextBlock Text="RustToolkit opens when you sign in, and stays available from the tray."
-                           Foreground="{StaticResource MutedBrush}"
-                           TextWrapping="Wrap"
-                           Margin="28,6,0,18" />
-                <CheckBox x:Name="KeepAwakeCheckBox"
-                          Content="Keep the PC awake"
-                          Checked="KeepAwakeCheckBox_Changed"
-                          Unchecked="KeepAwakeCheckBox_Changed" />
-                <TextBlock Text="Stops Windows from sleeping while the app is running. The screen can still turn off. This ends when you exit RustToolkit."
-                           Foreground="{StaticResource MutedBrush}"
-                           TextWrapping="Wrap"
-                           Margin="28,6,0,0" />
-            </StackPanel>
-        </Border>
+            <Border Background="{StaticResource PanelBackground}"
+                    BorderBrush="{StaticResource PanelBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="20">
+                <StackPanel>
+                    <CheckBox x:Name="StartupCheckBox"
+                              Content="Start with Windows"
+                              Checked="StartupCheckBox_Changed"
+                              Unchecked="StartupCheckBox_Changed" />
+                    <TextBlock Text="RustToolkit opens when you sign in, and stays available from the tray."
+                               Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="28,6,0,18" />
+                    <CheckBox x:Name="KeepAwakeCheckBox"
+                              Content="Keep the PC awake"
+                              Checked="KeepAwakeCheckBox_Changed"
+                              Unchecked="KeepAwakeCheckBox_Changed" />
+                    <TextBlock Text="Stops Windows from sleeping while the app is running. The screen can still turn off. This ends when you exit RustToolkit."
+                               Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="28,6,0,0" />
+                </StackPanel>
+            </Border>
 
-        <TextBlock Text="Closing the window hides RustToolkit in the system tray. Use Exit in the tray menu to quit."
-                   Foreground="{StaticResource MutedBrush}"
-                   TextWrapping="Wrap"
-                   Margin="4,16,0,0" />
-    </StackPanel>
+            <TextBlock Text="Raid alarms" FontSize="22" FontWeight="SemiBold" Margin="0,28,0,8" />
+            <TextBlock Text="The first explosion in a raid opens the full-screen alarm and plays the sound. Later explosions are Windows notifications, so the game keeps focus. After 10 minutes of quiet, the next explosion is full-screen again."
+                       Style="{StaticResource PageLeadStyle}"
+                       Margin="0,0,0,16" />
+
+            <Border Background="{StaticResource PanelBackground}"
+                    BorderBrush="{StaticResource PanelBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="20">
+                <StackPanel>
+                    <CheckBox x:Name="RaidAlarmCheckBox"
+                              Content="Show the full-screen raid alarm"
+                              Checked="RaidSetting_Changed"
+                              Unchecked="RaidSetting_Changed" />
+                    <TextBlock Text="Turn this off to skip the flashing screen and the alarm sound."
+                               Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="28,6,0,18" />
+                    <CheckBox x:Name="RaidNotificationCheckBox"
+                              Content="Windows notifications after the first alarm"
+                              Checked="RaidSetting_Changed"
+                              Unchecked="RaidSetting_Changed" />
+                    <TextBlock Text="Turn both off and a raid stays quiet."
+                               Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="28,6,0,18" />
+                    <CheckBox x:Name="LaunchRustCheckBox"
+                              Content="Launch Rust when a raid starts"
+                              Checked="RaidSetting_Changed"
+                              Unchecked="RaidSetting_Changed" />
+                    <TextBlock Text="Opens Rust through Steam only when RustClient is not already running. If it is running, the first alarm still appears and later explosions stay as Windows notifications."
+                               Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="28,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource PanelBackground}"
+                    BorderBrush="{StaticResource PanelBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="20"
+                    Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Alarm sound" FontWeight="SemiBold" />
+                    <TextBlock Text="WAV or MP3, played with the first full-screen alarm. Leave this empty for the built-in siren."
+                               Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,10" />
+                    <DockPanel LastChildFill="True">
+                        <Button Content="Clear" DockPanel.Dock="Right" Margin="8,0,0,0" Click="ClearSound_Click" />
+                        <Button Content="Browse" DockPanel.Dock="Right" Margin="8,0,0,0" Click="BrowseSound_Click" />
+                        <TextBox x:Name="SoundPathBox" LostFocus="RaidText_LostFocus" />
+                    </DockPanel>
+
+                    <TextBlock Text="Notification names" FontWeight="SemiBold" Margin="0,22,0,0" />
+                    <TextBlock Text="Rust+ sends the alarm title and message, not the explosive. Put Rocket, C4, or Explosive ammo in that alarm's name or message. The names below are what the screen and the Windows notification show."
+                               Foreground="{StaticResource MutedBrush}"
+                               TextWrapping="Wrap"
+                               Margin="0,6,0,12" />
+                    <TextBlock Text="Rockets" Foreground="{StaticResource MutedBrush}" />
+                    <TextBox x:Name="RocketLabelBox" Margin="0,6,0,12" MaxLength="60" LostFocus="RaidText_LostFocus" />
+                    <TextBlock Text="C4" Foreground="{StaticResource MutedBrush}" />
+                    <TextBox x:Name="C4LabelBox" Margin="0,6,0,12" MaxLength="60" LostFocus="RaidText_LostFocus" />
+                    <TextBlock Text="Explosive ammo" Foreground="{StaticResource MutedBrush}" />
+                    <TextBox x:Name="ExplosiveAmmoLabelBox" Margin="0,6,0,0" MaxLength="60" LostFocus="RaidText_LostFocus" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Closing the window hides RustToolkit in the system tray. Use Exit in the tray menu to quit."
+                       Foreground="{StaticResource MutedBrush}"
+                       TextWrapping="Wrap"
+                       Margin="4,16,0,0" />
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

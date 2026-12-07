@@ -52,7 +52,7 @@ public sealed class RustPlusConnectionService : IDisposable
 
     public event Action<string>? StatusChanged;
     public event Action<string>? ErrorOccurred;
-    public event Action<string>? AlarmTriggered;
+    public event Action<string, string>? AlarmTriggered;
     public event Action<RustPlusServerProfile>? ServerPaired;
     public event Action<RustPlusDeviceProfile>? EntityPaired;
 
@@ -442,13 +442,25 @@ public sealed class RustPlusConnectionService : IDisposable
 
     private void Listener_AlarmTriggered(object? sender, AlarmNotification? alarm)
     {
-        var details = !string.IsNullOrWhiteSpace(alarm?.Message)
-            ? alarm.Message
-            : !string.IsNullOrWhiteSpace(alarm?.Title)
-                ? alarm.Title
-                : "Rust+ Smart Alarm";
-        var reason = $"Rust+ Smart Alarm: {details}";
-        AlarmTriggered?.Invoke(reason.Length > 200 ? reason[..200] : reason);
+        var title = TrimAlarmText(alarm?.Title);
+        var message = TrimAlarmText(alarm?.Message);
+        if (title.Length == 0 && message.Length == 0)
+        {
+            title = "Raid";
+        }
+
+        AlarmTriggered?.Invoke(title, message);
+    }
+
+    private static string TrimAlarmText(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "";
+        }
+
+        var trimmed = value.Trim();
+        return trimmed.Length > 200 ? trimmed[..200] : trimmed;
     }
 
     private void Listener_OnPairing(object? sender, FcmMessage message)

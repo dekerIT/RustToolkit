@@ -10,15 +10,22 @@ public partial class AlarmOverlayWindow : Window
     private readonly DispatcherTimer _flashTimer;
     private bool _dark;
 
-    public AlarmOverlayWindow(string reason, Action acknowledge)
+    public AlarmOverlayWindow(string headline, string detail, Action acknowledge)
     {
         InitializeComponent();
-        ReasonText.Text = reason;
+        Update(headline, detail);
         _acknowledge = acknowledge;
         _flashTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(450) };
         _flashTimer.Tick += FlashTimer_Tick;
         _flashTimer.Start();
         Closed += (_, _) => _flashTimer.Stop();
+    }
+
+    public void Update(string headline, string detail)
+    {
+        HeadlineText.Text = headline;
+        HeadlineText.FontSize = headline.Length > 18 ? 42 : 72;
+        DetailText.Text = detail;
     }
 
     private void FlashTimer_Tick(object? sender, EventArgs e)
