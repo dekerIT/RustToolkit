@@ -24,6 +24,14 @@ jobs:
         run: Remove-Item -LiteralPath publish -Recurse -Force -ErrorAction SilentlyContinue
       - name: Publish Windows x64 app
         run: dotnet publish csharp\RustToolkit.Desktop\RustToolkit.Desktop.csproj --configuration Release --runtime win-x64 --self-contained true --output publish
+      - name: Verify Notes app is included
+        shell: pwsh
+        run: |
+          $notesExecutable = Join-Path publish 'notes\notes.exe'
+          if (-not (Test-Path -LiteralPath $notesExecutable)) {
+            throw "Notes app was not included at $notesExecutable"
+          }
+          Write-Host "Notes app included: $notesExecutable"
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Compile setup installer
