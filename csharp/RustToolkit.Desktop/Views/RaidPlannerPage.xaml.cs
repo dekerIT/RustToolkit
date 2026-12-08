@@ -13,7 +13,7 @@ namespace RustToolkit.Desktop.Views;
 public partial class RaidPlannerPage : System.Windows.Controls.UserControl
 {
     private readonly RustHelpItemService _items;
-    private RustHelpCatalog? _catalog;
+    private List<RaidTarget> _targets = [];
     private int _loadVersion;
 
     public RaidPlannerPage(RustHelpItemService items)
@@ -24,21 +24,37 @@ public partial class RaidPlannerPage : System.Windows.Controls.UserControl
 
     private async void RaidPlannerPage_Loaded(object sender, RoutedEventArgs e)
     {
-        if (_catalog is not null)
+        if (_targets.Count > 0)
         {
             return;
         }
 
         try
         {
-            StatusText.Text = "Loading RustHelp items…";
-            _catalog = await _items.EnsureCatalogAsync();
+            _targets = RaidTargets.Build(catalog: null);
             ApplyFilter();
-            StatusText.Text = "Search a door, wall, or turret.";
+            StatusText.Text = "Loading doors, windows, and turrets…";
+
+            RustHelpCatalog? catalog = null;
+            try
+            {
+                catalog = await _items.EnsureCatalogAsync();
+            }
+            catch (Exception exception) when (IsLoadError(exception))
+            {
+                StatusText.Text = "RustHelp items are unavailable. Walls and foundations are still listed.";
+            }
+
+            _targets = RaidTargets.Build(catalog);
+            ApplyFilter();
+            if (catalog is not null)
+            {
+                StatusText.Text = "Search a wall, door, or turret.";
+            }
         }
-        catch (Exception exception) when (IsLoadError(exception))
+        catch (Exception exception)
         {
-            StatusText.Text = $"Could not load RustHelp: {exception.Message}";
+            StatusText.Text = $"Could not open the raid list: {exception.Message}";
         }
     }
 
@@ -46,41 +62,35 @@ public partial class RaidPlannerPage : System.Windows.Controls.UserControl
 
     private void ApplyFilter()
     {
-        if (_catalog is null)
-        {
-            return;
-        }
-
         var query = SearchBox.Text?.Trim() ?? string.Empty;
-        TargetList.ItemsSource = _catalog.Items
-            .Where(item => string.IsNullOrEmpty(query)
-                || item.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || item.ShortName.Contains(query, StringComparison.OrdinalIgnoreCase))
-            .OrderBy(item => item.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-            .Take(string.IsNullOrEmpty(query) ? 40 : 80)
+        TargetList.ItemsSource = _targets
+            .Where(target => string.IsNullOrEmpty(query)
+                || target.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }
 
     private void TargetList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (TargetList.SelectedItem is not RustHelpItemSummary item)
+        if (TargetList.SelectedItem is not RaidTarget item)
         {
             return;
         }
 
-        SelectedName.Text = item.DisplayName;
+        SelectedName.Text = item.Name;
         TrySetIcon(item.IconUrl);
         _ = LoadAsync(item);
     }
 
-    private async Task LoadAsync(RustHelpItemSummary item)
+    private async Task LoadAsync(RaidTarget item)
     {
         var version = ++_loadVersion;
         StatusText.Text = "Loading the RustHelp raiding table…";
         RaidRows.Items.Clear();
         try
         {
-            var details = await _items.GetItemDetailsAsync(item.PageSlug);
+            var details = item.Section == "building"
+                ? await _items.GetBuildingDetailsAsync(item.PageSlug)
+                : await _items.GetItemDetailsAsync(item.PageSlug);
             if (version != _loadVersion)
             {
                 return;
@@ -103,7 +113,9 @@ public partial class RaidPlannerPage : System.Windows.Controls.UserControl
         {
             if (version == _loadVersion)
             {
-                StatusText.Text = $"Could not load the raiding table: {exception.Message}";
+                StatusText.Text = exception is HttpRequestException
+                    ? "RustHelp could not open this page."
+                    : $"Could not load the raiding table: {exception.Message}";
             }
         }
     }

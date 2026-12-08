@@ -26,7 +26,7 @@ Local tools open with no account. Rust+ is there when you want alarms, the map, 
 | --- | --- |
 | Crafting, recycling, and raid tables from RustHelp | Smart Alarm, full-screen alert, and siren |
 | Monument routes, camera codes, genetics, and code-lock timing | Paired server map |
-| Timers, favorites, and optional Rust Notes | Smart-device status and Smart Switch controls |
+| Timers, favorites, and settings | Smart-device status and Smart Switch controls |
 
 ## The app
 
@@ -94,7 +94,7 @@ dotnet run --project .\csharp\RustToolkit.Desktop\RustToolkit.Desktop.csproj
 dotnet build .\csharp\RustToolkit.sln
 ```
 
-Development notes are in [`csharp/README.md`](./csharp/README.md).
+The desktop build is described in [`csharp/README.md`](./csharp/README.md).
 
 ## Data and privacy
 

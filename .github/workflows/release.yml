@@ -24,30 +24,6 @@ jobs:
         run: Remove-Item -LiteralPath publish -Recurse -Force -ErrorAction SilentlyContinue
       - name: Publish Windows x64 app
         run: dotnet publish csharp\RustToolkit.Desktop\RustToolkit.Desktop.csproj --configuration Release --runtime win-x64 --self-contained true --output publish
-      - name: Verify Notes app is included
-        shell: pwsh
-        run: |
-          $notesDir = Join-Path publish 'notes'
-          $notesExecutable = Join-Path $notesDir 'notes.exe'
-          if (Test-Path -LiteralPath $notesExecutable) {
-            $required = @(
-              'package.json',
-              'assets\version.ini',
-              'config\apphost.json'
-            )
-            $missing = @()
-            foreach ($relative in $required) {
-              if (-not (Test-Path -LiteralPath (Join-Path $notesDir $relative))) {
-                $missing += $relative
-              }
-            }
-            if ($missing.Count -gt 0) {
-              throw "Notes app is missing files that must ship beside notes.exe: $($missing -join ', ')"
-            }
-            Write-Host "Notes app included with support folders: $notesDir"
-          } else {
-            Write-Host "Notes executable was not in the project, so this build ships without it."
-          }
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Compile setup installer

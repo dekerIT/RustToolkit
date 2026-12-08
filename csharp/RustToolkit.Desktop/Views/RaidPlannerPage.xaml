@@ -11,7 +11,7 @@
         </Grid.RowDefinitions>
         <StackPanel>
             <TextBlock Text="Raid" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="Explosive counts come from the RustHelp raiding tables, so they update with the site."
+            <TextBlock Text="Walls and foundations come from RustHelp building pages. Doors, windows, barricades, and turrets come from item pages that actually have a raid table."
                        Style="{StaticResource PageLeadStyle}" />
         </StackPanel>
         <Grid Grid.Row="2">
@@ -22,14 +22,21 @@
             </Grid.ColumnDefinitions>
             <Border Background="{StaticResource PanelBackground}" CornerRadius="10" Padding="12">
                 <DockPanel>
-                    <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="0,0,0,8" TextChanged="SearchBox_TextChanged" ToolTip="Search a door, wall, or turret" />
+                    <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Margin="0,0,0,8" TextChanged="SearchBox_TextChanged" ToolTip="Search a wall, door, or turret" />
                     <ListBox x:Name="TargetList" SelectionChanged="TargetList_SelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal" Margin="2">
-                                    <Image Source="{Binding IconUrl}" Width="28" Height="28" Margin="0,0,8,0" />
-                                    <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" />
-                                </StackPanel>
+                                <Grid Height="32">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="36" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Image Source="{Binding IconUrl}" Width="28" Height="28" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Name}"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>

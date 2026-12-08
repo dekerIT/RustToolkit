@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -215,14 +216,33 @@ public sealed class RustHelpItemService : IDisposable
         File.Move(temporaryPath, _catalogCachePath, overwrite: true);
     }
 
-    public async Task<RustHelpItemDetailsResult> GetItemDetailsAsync(
+    public Task<RustHelpItemDetailsResult> GetItemDetailsAsync(
         string pageSlug,
         bool forceRefresh = false,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        GetPageDetailsAsync("items", pageSlug, forceRefresh, cancellationToken);
+
+    public Task<RustHelpItemDetailsResult> GetBuildingDetailsAsync(
+        string pageSlug,
+        bool forceRefresh = false,
+        CancellationToken cancellationToken = default) =>
+        GetPageDetailsAsync("building", pageSlug, forceRefresh, cancellationToken);
+
+    private async Task<RustHelpItemDetailsResult> GetPageDetailsAsync(
+        string section,
+        string pageSlug,
+        bool forceRefresh,
+        CancellationToken cancellationToken)
     {
+        if (section is not ("items" or "building"))
+        {
+            throw new InvalidDataException("RustHelp returned an invalid page section.");
+        }
+
         ValidateSlug(pageSlug);
+        var cacheKey = section == "items" ? pageSlug : $"{section}/{pageSlug}";
         if (!forceRefresh
-            && _itemDetails.TryGetValue(pageSlug, out var cached)
+            && _itemDetails.TryGetValue(cacheKey, out var cached)
             && DateTimeOffset.UtcNow - cached.FetchedAtUtc < CacheLifetime)
         {
             return cached with { IsCached = true };
@@ -234,26 +254,26 @@ public sealed class RustHelpItemService : IDisposable
         try
         {
             if (!forceRefresh
-                && _itemDetails.TryGetValue(pageSlug, out cached)
+                && _itemDetails.TryGetValue(cacheKey, out cached)
                 && DateTimeOffset.UtcNow - cached.FetchedAtUtc < CacheLifetime)
             {
                 return cached with { IsCached = true };
             }
 
-            var pageUrl = $"{RustHelpOrigin}/items/{Uri.EscapeDataString(pageSlug)}";
+            var pageUrl = $"{RustHelpOrigin}/{section}/{Uri.EscapeDataString(pageSlug)}";
             await NavigateAsync(pageUrl, cancellationToken);
             var scriptResult = await core.ExecuteScriptAsync(ExtractItemPageScript);
             var snapshotJson = JsonSerializer.Deserialize<string>(scriptResult, JsonOptions);
             if (string.IsNullOrWhiteSpace(snapshotJson))
             {
-                throw new InvalidDataException($"RustHelp returned no item-page data for '{pageSlug}'.");
+                throw new InvalidDataException($"RustHelp returned no page data for '{pageSlug}'.");
             }
 
             var snapshot = JsonSerializer.Deserialize<RustHelpItemPageSnapshot>(snapshotJson, JsonOptions)
-                ?? throw new InvalidDataException($"RustHelp returned invalid item-page data for '{pageSlug}'.");
-            var item = BuildItemDetails(snapshot, pageSlug);
+                ?? throw new InvalidDataException($"RustHelp returned invalid page data for '{pageSlug}'.");
+            var item = BuildItemDetails(snapshot, pageSlug, requireShortName: section == "items");
             var result = new RustHelpItemDetailsResult(item, DateTimeOffset.UtcNow, IsCached: false);
-            _itemDetails[pageSlug] = result;
+            _itemDetails[cacheKey] = result;
             return result;
         }
         finally
@@ -317,8 +337,8 @@ public sealed class RustHelpItemService : IDisposable
 
             if (!result.IsSuccess)
             {
-                throw new HttpRequestException(
-                    $"WebView2 could not load '{url}': {result.WebErrorStatus}.");
+                Trace.TraceError($"RustHelp navigation failed for {url}: {result.WebErrorStatus}");
+                throw new HttpRequestException("RustHelp could not open this page.");
             }
 
             if (!Uri.TryCreate(core.Source, UriKind.Absolute, out var currentUri)
@@ -417,9 +437,17 @@ public sealed class RustHelpItemService : IDisposable
         }
     }
 
-    private static RustHelpItemDetails BuildItemDetails(RustHelpItemPageSnapshot snapshot, string expectedSlug)
+    private static RustHelpItemDetails BuildItemDetails(
+        RustHelpItemPageSnapshot snapshot,
+        string expectedSlug,
+        bool requireShortName)
     {
         var shortName = snapshot.ShortName?.Trim() ?? string.Empty;
+        if (!requireShortName && string.IsNullOrWhiteSpace(shortName))
+        {
+            shortName = expectedSlug;
+        }
+
         var name = snapshot.Name?.Trim() ?? string.Empty;
         var pageUrl = snapshot.PageUrl?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(name)
@@ -548,8 +576,14 @@ public sealed class RustHelpItemService : IDisposable
         var shortNames = catalog.Items
             .Select(item => item.ShortName)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in catalog.Items)
+        {
+            item.DisplayName = item.DisplayName.Trim();
+        }
+
         catalog.Items.RemoveAll(item =>
-            ItemCategories.IsCosmeticSkin(item.ShortName, item.DisplayName, shortNames));
+            item.DisplayName.StartsWith('#')
+            || ItemCategories.IsCosmeticSkin(item.ShortName, item.DisplayName, shortNames));
         foreach (var item in catalog.Items)
         {
             item.Category = ItemCategories.ByShortName.TryGetValue(item.ShortName, out var category)
@@ -742,8 +776,10 @@ public sealed class RustHelpItemService : IDisposable
             const getPageSlug = href => {
                 try {
                     const url = new URL(href, location.href);
-                    if (url.hostname !== "rusthelp.com" || !url.pathname.startsWith("/items/")) return "";
-                    return decodeURIComponent(url.pathname.split("/").filter(Boolean).pop() || "");
+                    if (url.hostname !== "rusthelp.com") return "";
+                    const parts = url.pathname.split("/").filter(Boolean);
+                    if (parts[0] !== "items" && parts[0] !== "building") return "";
+                    return decodeURIComponent(parts.pop() || "");
                 } catch {
                     return "";
                 }

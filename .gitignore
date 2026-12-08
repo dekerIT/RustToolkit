@@ -7,7 +7,6 @@ __pycache__/
 .env.*
 !.env.example
 *.exe
-!notes.exe
 build_*.txt
 artifacts/
 *_wpftmp.csproj

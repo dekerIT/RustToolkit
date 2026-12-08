@@ -34,13 +34,6 @@
     <EmbeddedResource Include="..\..\assets\common-codes.txt">
       <LogicalName>RustToolkit.Desktop.common-codes.txt</LogicalName>
     </EmbeddedResource>
-    <Content Include="..\..\assets\local notes\**\*"
-             Condition="Exists('..\..\assets\local notes\notes.exe')">
-      <Link>notes\%(RecursiveDir)%(Filename)%(Extension)</Link>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <TargetPath>notes\%(RecursiveDir)%(Filename)%(Extension)</TargetPath>
-    </Content>
   </ItemGroup>
 
   <ItemGroup>
