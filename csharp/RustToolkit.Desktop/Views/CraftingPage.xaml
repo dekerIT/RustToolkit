@@ -219,10 +219,10 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <TextBlock x:Name="SearchResultsText"
-                                           Text="ITEMS"
+                                           Text="Items"
                                            Foreground="{StaticResource MutedBrush}"
-                                           FontSize="11"
-                                           FontWeight="Bold"
+                                           FontSize="12"
+                                           FontWeight="Normal"
                                            Margin="4,8,4,10" />
                                 <ListBox x:Name="ItemList"
                                          Grid.Row="1"
@@ -240,10 +240,10 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <TextBlock x:Name="FavoriteStatusText"
-                                           Text="FAVORITES"
+                                           Text="Favorites"
                                            Foreground="{StaticResource MutedBrush}"
-                                           FontSize="11"
-                                           FontWeight="Bold"
+                                           FontSize="12"
+                                           FontWeight="Normal"
                                            Margin="4,8,4,10" />
                                 <Grid Grid.Row="1">
                                     <ListBox x:Name="FavoriteList"
@@ -324,16 +324,16 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="RECIPE INGREDIENTS"
+                                    <TextBlock Text="Recipe ingredients"
                                                Foreground="{StaticResource MutedBrush}"
-                                               FontSize="11"
-                                               FontWeight="Bold"
+                                               FontSize="12"
+                                               FontWeight="Normal"
                                                VerticalAlignment="Center" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                        <TextBlock Text="AMOUNT"
+                                        <TextBlock Text="Amount"
                                                    Foreground="{StaticResource MutedBrush}"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
+                                                   FontSize="12"
+                                                   FontWeight="Normal"
                                                    VerticalAlignment="Center"
                                                    Margin="0,0,8,0" />
                                         <TextBox x:Name="QuantityBox"
@@ -406,10 +406,10 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <TextBlock Text="TOTAL MATERIALS"
+                        <TextBlock Text="Total materials"
                                    Foreground="{StaticResource MutedBrush}"
-                                   FontSize="11"
-                                   FontWeight="Bold"
+                                   FontSize="12"
+                                   FontWeight="Normal"
                                    Margin="3,10,0,8" />
                         <TextBlock x:Name="MaterialsSourceText"
                                    Foreground="{StaticResource MutedBrush}"

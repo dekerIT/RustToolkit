@@ -32,18 +32,18 @@ Local tools open with no account. Rust+ is there when you want alarms, the map, 
 
 <p align="center">
   <img src="assets/screenshots/timers.png" width="49%" alt="Countdown timers with a large clock and a named raid timer">
-  <img src="assets/screenshots/crafting.png" width="49%" alt="Crafting page for the Assault Rifle, with favorites and ingredients">
+  <img src="assets/screenshots/crafting.png" width="49%" alt="Crafting page with item search and the first catalog results">
 </p>
 <p align="center">
   <img src="assets/screenshots/rustplus.png" width="49%" alt="Rust+ page connected to a paired server, with map and smart alarm panels">
-  <img src="assets/screenshots/raid.png" width="49%" alt="Raid page showing explosive and material cost for an armored double door">
+  <img src="assets/screenshots/raid.png" width="49%" alt="Raid page showing explosive and material cost for an armored door">
 </p>
 <p align="center">
   <img src="assets/screenshots/codes.png" width="49%" alt="Code lock setup with notification, on-screen, and hold modes">
   <img src="assets/screenshots/codes-run.png" width="49%" alt="A code lock run with the current code in green and an archive of tried codes">
 </p>
 <p align="center">
-  <img src="assets/screenshots/recycling.png" width="49%" alt="Recycling page for a metal blade across red and green recyclers">
+  <img src="assets/screenshots/recycling.png" width="49%" alt="Recycling page for an Assault Rifle on a red recycler">
   <img src="assets/screenshots/monuments.png" width="49%" alt="Monument guide for Sewer Branch with keycards, fuses, and loot">
 </p>
 <p align="center">
@@ -51,7 +51,7 @@ Local tools open with no account. Rust+ is there when you want alarms, the map, 
   <img src="assets/screenshots/genetics.png" width="49%" alt="Genetics calculator with typed genomes and a chance to breed a target">
 </p>
 <p align="center">
-  <img src="assets/screenshots/settings.png" width="49%" alt="Settings for starting with Windows and keeping the PC awake">
+  <img src="assets/screenshots/settings.png" width="49%" alt="Settings for starting with Windows, keeping the PC awake, and raid alarms">
 </p>
 
 ## Download

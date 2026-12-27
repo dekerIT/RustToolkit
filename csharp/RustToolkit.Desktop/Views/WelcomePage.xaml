@@ -13,7 +13,7 @@
                 <StackPanel.RenderTransform>
                     <TranslateTransform Y="14" />
                 </StackPanel.RenderTransform>
-                <TextBlock Text="RustToolkit" Style="{StaticResource EyebrowStyle}" Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="RustToolkit" Style="{StaticResource EyebrowStyle}" />
                 <TextBlock Text="What do you need for this wipe?"
                            Style="{StaticResource PageTitleStyle}"
                            Margin="0,8,0,0" />
@@ -45,13 +45,13 @@
                         </StackPanel>
                     </Border>
                     <Border Grid.Column="2"
-                            Background="{StaticResource AccentSoftBrush}"
-                            BorderBrush="{StaticResource AccentBrush}"
+                            Background="{StaticResource PanelBackground}"
+                            BorderBrush="{StaticResource PanelBorderBrush}"
                             BorderThickness="1"
                             CornerRadius="16"
                             Padding="20">
                         <StackPanel>
-                            <TextBlock Text="With Rust+" Style="{StaticResource EyebrowStyle}" Foreground="{StaticResource AccentBrush}" />
+                            <TextBlock Text="With Rust+" Style="{StaticResource EyebrowStyle}" />
                             <TextBlock Text="Alarms that reach the desktop"
                                        FontSize="16"
                                        FontWeight="SemiBold"

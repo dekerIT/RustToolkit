@@ -1,17 +1,17 @@
 :root {
   color-scheme: dark;
-  --ink: #F6F1EA;
-  --muted: #A89888;
-  --dim: #7A6C60;
-  --bg: #12100E;
-  --panel: #181512;
-  --panel-lift: #2C251E;
-  --line: #3E342C;
-  --line-bright: #5A4A3E;
+  --ink: #EFE9DE;
+  --muted: #AAA398;
+  --dim: #8A847A;
+  --bg: #161513;
+  --panel: #12110F;
+  --panel-lift: #262421;
+  --line: #2E2D2A;
+  --line-bright: #4A4844;
   --accent: #E07A3D;
-  --accent-hot: #F0A36E;
-  --on-accent: #1A120C;
-  --muted-accent: #C48962;
+  --accent-hot: #E07A3D;
+  --on-accent: #161513;
+  --muted-accent: #AAA398;
   --rust: #E07A3D;
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -31,9 +31,7 @@ html {
 body {
   margin: 0;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse at 78% 0%, rgb(224 122 61 / 14%), transparent 32rem),
-    var(--bg);
+  background: var(--bg);
   font-family: var(--sans);
   font-size: 15px;
   line-height: 1.6;

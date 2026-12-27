@@ -11,7 +11,7 @@
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
     <Grid x:Name="Root" Background="#6E241C">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-            <TextBlock Text="RAID"
+            <TextBlock Text="Raid"
                        HorizontalAlignment="Center"
                        FontSize="18"
                        FontWeight="SemiBold"

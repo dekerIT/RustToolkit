@@ -24,25 +24,19 @@
                 Background="{StaticResource NavigationBackground}"
                 BorderBrush="{StaticResource PanelBorderBrush}"
                 BorderThickness="0,0,0,1"
-                Padding="22,14">
+                Padding="24,12">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="32"
-                            Height="32"
-                            CornerRadius="9"
-                            Background="{StaticResource AccentSoftBrush}">
-                        <Image Source="pack://application:,,,/Assets/RustToolkit.png"
-                               Width="20"
-                               Height="20"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Stretch="Uniform" />
-                    </Border>
+                    <Image Source="pack://application:,,,/Assets/RustToolkit.png"
+                           Width="20"
+                           Height="20"
+                           VerticalAlignment="Center"
+                           Stretch="Uniform" />
                     <TextBlock Text="RustToolkit"
                                VerticalAlignment="Center"
-                               Margin="10,0,0,0"
-                               FontSize="15"
-                               FontWeight="SemiBold" />
+                               Margin="8,0,16,0"
+                               FontSize="16"
+                               FontWeight="Medium" />
                 </StackPanel>
 
                 <ScrollViewer HorizontalScrollBarVisibility="Auto"
@@ -104,7 +98,7 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="1" Padding="36,28">
+        <Border Grid.Row="1" Padding="32,24">
             <ContentControl x:Name="PageHost" />
         </Border>
         <wv2:WebView2 x:Name="RustHelpBrowser"

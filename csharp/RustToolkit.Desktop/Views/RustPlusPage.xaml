@@ -90,10 +90,10 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <TextBlock Text="PAIRED SERVERS"
+                <TextBlock Text="Paired servers"
                            Foreground="{StaticResource MutedBrush}"
-                           FontSize="11"
-                           FontWeight="Bold"
+                           FontSize="12"
+                           FontWeight="Normal"
                            Margin="0,0,0,10" />
                 <ListBox x:Name="ServerList"
                          Grid.Row="1"
@@ -120,10 +120,10 @@
                         IsEnabled="False"
                         Click="LoadMap_Click" />
                 <TextBlock Grid.Row="3"
-                           Text="PAIRED DEVICES"
+                           Text="Paired devices"
                            Foreground="{StaticResource MutedBrush}"
-                           FontSize="11"
-                           FontWeight="Bold"
+                           FontSize="12"
+                           FontWeight="Normal"
                            Margin="0,0,0,10" />
                 <ListBox x:Name="DeviceList"
                          Grid.Row="4"
