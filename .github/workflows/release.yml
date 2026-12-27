@@ -33,7 +33,12 @@ jobs:
           if (-not (Test-Path -LiteralPath $notesExecutable)) {
             throw "Notes app was not included at $notesExecutable"
           }
-          Write-Host "Notes app included: $notesExecutable"
+          $notesFile = Get-Item -LiteralPath $notesExecutable
+          $header = [System.IO.File]::ReadAllBytes($notesExecutable)[0..1]
+          if ($notesFile.Length -lt 1MB -or $header[0] -ne 0x4D -or $header[1] -ne 0x5A) {
+            throw "Notes app at $notesExecutable is not the real Windows program. Git LFS may not have downloaded it."
+          }
+          Write-Host "Notes app included: $notesExecutable ($($notesFile.Length) bytes)"
       - name: Install Inno Setup
         run: choco install innosetup --yes --no-progress
       - name: Compile setup installer
